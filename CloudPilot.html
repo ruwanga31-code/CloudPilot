@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CloudPilot • Cloud PCs</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#142340;font:15px system-ui}header{background:#112342;color:white}
+nav,main{max-width:1080px;margin:auto;padding:22px 5%}nav,section,article,footer{display:flex;align-items:center;gap:16px;flex-wrap:wrap}nav b{font-size:22px;letter-spacing:-1px;margin-right:auto}nav span{color:#92e4d8}svg{vertical-align:middle;margin-right:10px}h1{font-size:34px;letter-spacing:-1.4px;margin:24px auto 20px 0}aside,article{background:white;border:1px solid #dce4ef;border-radius:15px;padding:20px}aside{flex:1;color:#586984}strong{display:block;font-size:30px;color:#142340;margin-top:5px}aside:first-child{background:#234ac0;color:#deebff}aside:first-child strong{color:white}aside:nth-child(2) strong{color:#00866b}
+input,button,select{font:inherit;border:1px solid #d5dfeb;border-radius:9px;background:white;color:inherit;padding:10px 14px}button{cursor:pointer;font-weight:600}button:hover{background:#edf2fc}button:disabled{opacity:.5;cursor:default}input{flex:1;min-width:120px}article{margin:10px 0;overflow-wrap:anywhere}article div{flex:2;min-width:145px}small{display:block;color:#61718b;margin-top:5px}article span{font-size:13px;padding:6px 12px;border-radius:25px;background:#eef1f7;text-transform:capitalize}span.running{background:#dcf8ef;color:#046955}article button:last-child{width:86px;color:#2048b8}article button.stop{color:#b42f47}p,footer{color:#53637e;font-size:14px}p{margin:24px 0 18px}footer{justify-content:space-between;margin-top:26px}#note{font-weight:600;color:#2149b0}
+[hidden]{display:none!important}#panel{background:white;border:1px solid #dce4ef;border-radius:15px;padding:16px;margin-bottom:18px;gap:10px}#panel select{max-width:100%}#connect{background:#234ac0;color:white}#panel small{width:100%}#mode{font-weight:600}
+</style>
+<header><nav><b><svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#466cff"/><path fill="#fff" d="M5 19 30 6 19 31l-3-10 8-9-10 7z"/></svg>CloudPilot</b><span id="mode"></span></nav></header>
+<main><section><h1>Cloud PCs</h1><button id="refresh">↻ Refresh</button></section>
+<section id="panel" hidden>
+<select id="profile" aria-label="AWS profile"></select>
+<select id="region" aria-label="AWS region"></select>
+<button id="connect">Connect AWS</button><button id="login">SSO login &amp; connect</button>
+<button id="disconnect">Disconnect</button>
+<label><input type="checkbox" id="auto" style="min-width:0" checked> Refresh every 30s</label>
+<small id="hint"></small></section>
+<section><aside>Total PCs<strong id="total"></strong></aside><aside>● Running<strong id="onCount"></strong></aside><aside>Stopped<strong id="offCount"></strong></aside></section>
+<p id="info"></p><section><input type="search" id="query" aria-label="Search" placeholder="Search by name, instance ID or IP"><select id="filter" aria-label="State"><option value="">All states</option><option>running</option><option>stopped</option></select></section>
+<p id="note" role="status"></p><div id="rows"></div><footer>CloudPilot v0.2.0 <span id="time"></span></footer></main>
+<script>
+const cfg=/*CONFIG*/null, $=id=>document.getElementById(id);
+let busy=false, pcs=cfg?[]:[
+ {name:'PC 01 · Windows',os:'Windows',kind:'t3.large',ip:'192.0.2.10',state:'running'},
+ {name:'PC 02 · Windows',os:'Windows',kind:'t3.large',ip:'',state:'stopped'},
+ {name:'PC 03 · Ubuntu',os:'Linux/UNIX',kind:'t3.medium',ip:'',state:'stopped'}
+].map((x,i)=>({...x,id:'demo-0'+(i+1),ebs:true}));
+if(cfg){
+ $('panel').hidden=false;
+ for(const name of cfg.profiles)add($('profile'),'option',name).value=name;
+ if(cfg.profile)$('profile').value=cfg.profile;
+ for(const region of cfg.regions){
+  const city={'ap-south-1':'Mumbai','ap-southeast-1':'Singapore'}[region];
+  add($('region'),'option',city?city+' / '+region:region).value=region;
+ }
+ $('region').value=cfg.region;
+ for(const action of ['connect','login','disconnect'])$(action).onclick=()=>switchAccount(action);
+ setInterval(()=>{if(cfg.account&&!busy&&!document.hidden&&$('auto').checked)update()},30000);
+}
+async function switchAccount(action){
+ if(busy)return;
+ busy=true;draw();
+ $('note').textContent=action==='login'?'Complete AWS SSO in your browser.':'Updating connection...';
+ try{
+  const result=await api(action);
+  cfg.token=result.token;cfg.account=result.account||'';cfg.region=$('region').value;
+  pcs=result.pcs||[];$('filter').value=$('query').value='';
+  $('time').textContent=cfg.account?'Updated '+new Date().toLocaleTimeString():'';
+  $('note').textContent=cfg.account?'Connected to AWS':'Disconnected from CloudPilot';
+ }catch{
+  $('note').textContent='Request failed. Reload to check connection. Verify profile, permissions and AWS CLI v2 for SSO.';
+ }finally{busy=false;draw()}
+}
+function statusPanel(){
+ if(!cfg){
+  $('mode').textContent='DEMO MODE';
+  $('info').textContent='Fictional PCs only. Reload to reset. For AWS, run cloudpilot.py as shown in the README.';
+  return;
+ }
+ const live=!!cfg.account;
+ $('mode').textContent=live?cfg.account+' / '+(cfg.control?'LIVE CONTROL':'READ ONLY'):'DISCONNECTED';
+ $('info').textContent=live?cfg.region+' / Verify account and region before changes.':'No AWS account connected.';
+ $('hint').textContent=!cfg.profiles.length?'No AWS profiles found. Configure a profile and restart CloudPilot.':live?'Disconnect before changing profile or region. Disconnect keeps your AWS CLI login.':'Choose a local profile. Use SSO login only with an IAM Identity Center profile.';
+ for(const id of ['profile','region','connect','login'])$(id).disabled=busy||live||!cfg.profiles.length;
+ $('disconnect').disabled=busy||!live;
+ $('refresh').disabled=busy||!live;
+}
+function add(parent,tag,label,cls=''){
+ const e=document.createElement(tag);e.textContent=label;e.className=cls;parent.append(e);return e
+}
+function draw(){
+ $('refresh').disabled=busy;statusPanel();
+ $('total').textContent=pcs.length;
+ for(const [id,state] of [['onCount','running'],['offCount','stopped']])
+  $(id).textContent=pcs.filter(x=>x.state===state).length;
+ const box=$('rows');box.replaceChildren();
+ for(const x of pcs){
+  if($('filter').value && $('filter').value!==x.state)continue;
+  if(![x.name,x.id,x.ip].join(' ').toLowerCase().includes($('query').value.toLowerCase()))continue;
+  const row=add(box,'article',''),title=add(row,'div','');
+  add(title,'b',x.name);add(title,'small',x.id);add(title,'small',x.os+' · '+x.kind);
+  add(row,'span',x.state,x.state);
+  const copy=add(row,'button',x.ip?x.ip+'  ⧉':'No public IP');copy.disabled=!x.ip;
+  copy.onclick=async()=>{try{await navigator.clipboard.writeText(x.ip);$('note').textContent='IP copied'}catch{prompt('Copy IP',x.ip)}};
+  const a=x.state==='running'?'stop':'start';
+  const btn=add(row,'button',a==='stop'?'Stop':'Start',a);
+  btn.disabled=busy||!x.ebs||!['running','stopped'].includes(x.state)||!!(cfg&&!cfg.control);
+  btn.onclick=()=>update(a,x);
+ }
+ if(!box.children.length)add(box,'p',busy?'Loading…':'No matching PCs');
+}
+async function api(action,id){
+ const r=await fetch('/api',{method:'POST',headers:{'X-Session':cfg.token,'Content-Type':'application/json'},body:JSON.stringify({action,id,profile:$('profile').value,region:$('region').value})});
+ if(!r.ok)throw Error();return r.json()
+}
+async function update(action='list',x){
+ if(busy)return;
+ if(x&&!confirm((cfg?cfg.account+' / '+cfg.region:'Demo')+'\n'+action.toUpperCase()+' '+x.name+' ('+x.id+')?\n'+(cfg?(action==='start'?'AWS charges may apply.':'Save work first. Sessions will disconnect. Instance store data may be lost.'):'Simulated only.')))return;
+ busy=true;draw();$('note').textContent='';
+ try{
+  if(cfg){
+   if(x)await api(action,x.id);
+   pcs=await api('list');
+  }else if(x){
+   x.state=action==='start'?'running':'stopped';x.ip=action==='start'?'192.0.2.'+(10+pcs.indexOf(x)):'';
+  }
+  if(x)$('note').textContent=cfg?'Request sent. Refresh to check the new state.':'Demo updated • '+x.name;
+  $('time').textContent='Updated '+new Date().toLocaleTimeString()
+ }catch{pcs=[];$('time').textContent='';$('note').textContent='Could not verify AWS state. Check the console before retrying.'}
+ finally{busy=false;draw()}
+}
+$('query').oninput=$('filter').onchange=draw;$('refresh').onclick=()=>update();if(cfg&&!cfg.account)draw();else update();
+</script></html>

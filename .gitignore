@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+.aws/
+.env
+*.pem
+*.rdp
+.env.*
+*.key
+*.ppk
+*.p12
+*.pfx
+credentials
+*.log
+*.zip
+*.py[cod]
+.DS_Store
+Thumbs.db
