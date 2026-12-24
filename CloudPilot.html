@@ -7,23 +7,60 @@ nav,main{max-width:1080px;margin:auto;padding:22px 5%}nav,section,article,footer
 input,button,select{font:inherit;border:1px solid #d5dfeb;border-radius:9px;background:white;color:inherit;padding:10px 14px}button{cursor:pointer;font-weight:600}button:hover{background:#edf2fc}button:disabled{opacity:.5;cursor:default}input{flex:1;min-width:120px}article{margin:10px 0;overflow-wrap:anywhere}article div{flex:2;min-width:145px}small{display:block;color:#61718b;margin-top:5px}article span{font-size:13px;padding:6px 12px;border-radius:25px;background:#eef1f7;text-transform:capitalize}span.running{background:#dcf8ef;color:#046955}article button:last-child{width:86px;color:#2048b8}article button.stop{color:#b42f47}p,footer{color:#53637e;font-size:14px}p{margin:24px 0 18px}footer{justify-content:space-between;margin-top:26px}#note{font-weight:600;color:#2149b0}
 [hidden]{display:none!important}#panel{background:white;border:1px solid #dce4ef;border-radius:15px;padding:16px;margin-bottom:18px;gap:10px}#panel select{max-width:100%}#connect{background:#234ac0;color:white}#panel small{width:100%}#mode{font-weight:600}
 nav,main{max-width:1260px}main{padding-top:8px}body{background:#f4f7fa}header{background:linear-gradient(115deg,#0c2038,#163961)}aside:first-child{background:linear-gradient(120deg,#2447b3,#466deb)}aside{min-width:150px}aside strong{font-size:26px}input[type=checkbox]{min-width:16px;flex:none;width:16px;height:16px;accent-color:#285cd9}article{gap:12px;box-shadow:0 3px 9px #0b275006}article div{min-width:155px}article div:nth-child(3){font-size:13px}article button,.toolbar button{padding:9px 13px;font-size:13px}.toolbar{margin:15px 0;gap:9px}.toolbar label{display:flex;align-items:center;gap:7px;margin-right:auto;color:#456}button.start{background:#234ac0;color:white!important}button.stop{border-color:#f2c7d0}.details{width:100%;border-top:1px solid #dce4ef;padding:14px 0 0;gap:12px;font-size:13px}.details small{margin-bottom:6px}.wide{width:100%}.details button:last-child{width:auto}.ip{font-family:monospace;color:#32528a;background:#f4f7fc}.toolbar,#note{font-size:14px}summary{cursor:pointer;font-weight:600}details{margin-top:20px;padding:18px;background:#e8eff7;border-radius:14px}pre{white-space:pre-wrap;overflow-wrap:anywhere}button:disabled{opacity:.48}#mode{letter-spacing:1px;font-size:13px}@media(max-width:650px){main,nav{padding:14px}section{gap:8px}aside{padding:12px;min-width:125px}article div{min-width:135px}h1{font-size:26px}article{padding:15px}.toolbar label{width:100%}input[type=search]{flex-basis:100%}}
+article button.stop:not(:disabled){background:#bd2842;color:white!important;border-color:#bd2842}
+article button.stop,article button.start{width:78px}
+article button:disabled{opacity:1;background:#eef1f6;color:#66758b!important;border-color:#dbe3ee}
+article .why{margin:0;color:#596d85}dialog{max-width:min(480px,94vw);border:none;border-radius:18px;padding:24px;color:#152844}dialog::backdrop{background:#10244399}
+dialog label{display:block;margin:14px 0}dialog input:not([type=checkbox]){width:100%;display:block;margin-top:6px}
+#reviewBtn,.create{background:#244fc9;color:white}#problem{color:#af273c}
+#showAll{font-size:13px}#note{white-space:pre-line}
+body{background:#f0f4fa}nav,main{max-width:1350px;padding-left:4%;padding-right:4%}
+nav button{background:#ffffff12;color:white;border-color:#ffffff33;font-size:13px}nav button:hover{background:#ffffff29}
+article{display:grid;grid-template-columns:auto minmax(170px,2fr) minmax(165px,1.5fr) auto auto;gap:12px 18px;padding:19px 22px}
+article .wide,article .details,article .actions{grid-column:1/-1}
+article .actions{border-top:1px solid #e3e9f2;padding-top:13px;gap:9px}
+article .actions button{width:auto;min-width:88px}article .actions button.start{margin-left:auto}
+article span{justify-self:start}.details button:last-child{width:auto}
+#money{padding:17px;background:#d8f4ed;color:#075c51;border-radius:14px;font-weight:600;white-space:pre-wrap}
+#newPC{background:#2452de;color:white}#toolError{color:#bf3248}
+dialog select{display:block;margin-top:8px;width:100%}#toolSubmit{background:#2452de;color:white}
+.dark{color-scheme:dark;background:#0b1424;color:#edf5ff}
+.dark header{background:#142440}.dark :is(article,aside,input,select,button,dialog,#panel,details){background:#152339;color:#f2f6ff;border-color:#30435d}
+.dark :is(p,small,footer,label,.why,#note){color:#b8c9df}.dark strong{color:#fff}
+.dark aside:first-child,.dark button.create,.dark button.start:not(:disabled){background:#244fc9}
+.dark button:disabled{background:#182237!important;color:#93a5bd!important;border-color:#2c4055}
+.dark article span{background:#2d3f5c}.dark span.running{background:#124d47;color:#9af2ce}
+.dark .actions,.dark .details{border-color:#354764}.dark button:hover:not(:disabled){filter:brightness(1.3)}
+@media(max-width:850px){article{grid-template-columns:auto 1fr auto}article div:nth-child(3){grid-row:2;grid-column:2}article .ip{grid-column:3}article .actions button.start{margin-left:0}}
+@media(max-width:550px){article{display:flex;padding:13px;gap:10px}nav{gap:8px}article .actions{flex-basis:100%}article .actions button{flex:1}h1{width:100%;margin:12px 0 0}main>section:first-child{margin-bottom:12px}aside{min-width:42%}}
 </style>
-<header><nav><b><svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#466cff"/><path fill="#fff" d="M5 19 30 6 19 31l-3-10 8-9-10 7z"/></svg>CloudPilot</b><span id="mode"></span></nav></header>
-<main><section><h1>Cloud PCs</h1><button id="refresh">↻ Refresh</button></section>
-<section id="panel" hidden>
+<header><nav><b><svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#466cff"/><path fill="#fff" d="M5 19 30 6 19 31l-3-10 8-9-10 7z"/></svg>CloudPilot</b><span id="mode"></span><button id="lang">සිංහල</button><button id="theme">☾ Dark</button></nav></header>
+<main><section><h1 data-label="Cloud PCs">Cloud PCs</h1><button id="newPC" data-label="New PC">New PC</button><button id="bill" data-label="Billing">Billing</button><button id="refresh" data-label="Refresh">Refresh</button></section>
+<p id="money" hidden></p><section id="panel" hidden>
 <select id="profile" aria-label="AWS profile"></select>
 <select id="region" aria-label="AWS region"></select>
-<button id="connect">Connect AWS</button><button id="login">SSO login &amp; connect</button>
-<button id="disconnect">Disconnect</button>
+<button id="connect" data-label="Connect AWS">Connect AWS</button><button id="login">SSO login &amp; connect</button>
+<button id="disconnect" data-label="Disconnect">Disconnect</button>
 <label><input type="checkbox" id="auto" style="min-width:0" checked> Refresh every 30s</label>
 <small id="hint"></small></section>
-<section><aside>Total PCs<strong id="total"></strong></aside><aside>● Running<strong id="onCount"></strong></aside><aside>Stopped<strong id="offCount"></strong></aside><aside>EBS capacity<strong id="capacity"></strong></aside></section>
-<p id="info"></p><section><input type="search" id="query" aria-label="Search" placeholder="Search by name, instance ID or IP"><select id="filter" aria-label="State"><option value="">All states</option><option>running</option><option>stopped</option></select></section>
+<section><aside><span data-label="Total PCs">Total PCs</span><strong id="total"></strong></aside><aside><span data-label="Running">Running</span><strong id="onCount"></strong></aside><aside><span data-label="Stopped">Stopped</span><strong id="offCount"></strong></aside><aside><span data-label="EBS capacity">EBS capacity</span><strong id="capacity"></strong></aside></section>
+<p id="info"></p><section><input type="search" id="query" aria-label="Search" placeholder="Search by name, instance ID or IP"><select id="filter" aria-label="State"><option value="" data-label="All states">All states</option><option value="running" data-label="running">running</option><option value="stopped" data-label="stopped">stopped</option></select></section>
 <section class="toolbar"><label><input type="checkbox" id="all"> Select visible <span id="count"></span></label>
-<button id="bulk-start">Start</button><button id="bulk-stop">Stop</button><button id="bulk-reboot">Reboot</button>
+<button id="bulk-start" data-label="Start">Start</button><button id="bulk-stop" data-label="Stop">Stop</button><button id="bulk-reboot" data-label="Reboot">Reboot</button>
 <select id="sort" aria-label="Sort"><option value="">Default order</option><option value="name">Name A-Z</option><option value="disk">Largest disk total</option></select>
-<button id="export">Export CSV</button></section>
-<p id="note" role="status"></p><div id="rows"></div><details><summary>Session activity</summary><pre id="log">No actions yet</pre></details><footer>CloudPilot v0.3.0 <span id="time"></span></footer></main>
+<button id="export" data-label="Export CSV">Export CSV</button></section>
+<button id="showAll" data-label="Clear filters">Clear filters</button><small id="filtered"></small>
+<p id="note" role="status"></p><div id="rows"></div><details><summary data-label="Session activity">Session activity</summary><pre id="log">No actions yet</pre></details><footer>CloudPilot v0.5.0 <span id="time"></span></footer></main>
+<dialog id="wizard"><form id="configForm">
+<h2 id="wizTitle"></h2><p id="sourceText"></p>
+<label id="nameField">PC name<input id="pcname" maxlength="80"></label>
+<label>New total capacity (GiB)<input id="gib" type="number" required min="1" max="16384" step="1"></label>
+<label id="ipField"><input type="checkbox" id="publicIP"> Request a billable public IPv4 address</label>
+<p id="wizHint"></p><p id="problem" role="alert"></p>
+<button type="button" id="cancelBtn" data-label="Cancel">Cancel</button> <button id="reviewBtn" data-label="Review changes">Review changes</button>
+</form></dialog>
+<dialog id="tools"><form id="toolForm"><h2 id="toolTitle"></h2><p id="toolHint"></p><div id="fields"></div><p role="alert" id="toolError"></p><button type="button" id="toolCancel" data-label="Cancel">Cancel</button> <button id="toolSubmit" data-label="Review changes">Review changes</button></form></dialog>
+<dialog id="inventory"><h2 id="invTitle"></h2><div id="resources"></div><button id="invClose" data-label="Close">Close</button></dialog>
 <script>
 const cfg=/*CONFIG*/null, $=id=>document.getElementById(id);
 let busy=false, pcs=cfg?[]:[
@@ -41,15 +78,16 @@ if(cfg){
  }
  $('region').value=cfg.region;
  for(const action of ['connect','login','disconnect'])$(action).onclick=()=>switchAccount(action);
- setInterval(()=>{if(cfg.account&&!busy&&!document.hidden&&$('auto').checked)update()},30000);
+ setInterval(()=>{if(cfg.account&&!busy&&!$('wizard').open&&!$('tools').open&&!$('inventory').open&&!document.hidden&&$('auto').checked)update()},30000);
 }
 async function switchAccount(action){
  if(busy)return;
+ if(action==='disconnect'&&pcs.some(x=>x.timer)&&!confirm('Disconnect cancels local stop timers. Continue?'))return;
  busy=true;draw();
  $('note').textContent=action==='login'?'Complete AWS SSO in your browser.':'Updating connection...';
  try{
   const result=await api(action);
-  cfg.token=result.token;cfg.account=result.account||'';cfg.region=$('region').value;
+  $('money').hidden=true;cfg.token=result.token;cfg.account=result.account||'';cfg.region=$('region').value;
   selected.clear();expanded.clear();historyRows=[];$('log').textContent='No actions yet';pcs=result.pcs||[];$('filter').value=$('query').value='';
   $('time').textContent=cfg.account?'Updated '+new Date().toLocaleTimeString():'';
   $('note').textContent=cfg.account?'Connected to AWS':'Disconnected from CloudPilot';
@@ -95,7 +133,7 @@ function exportCSV(){
  save('CloudPilot-inventory.csv',[keys.join(','),...visible.map(x=>keys.map(k=>quote(x[k])).join(','))].join('\r\n'),'text/csv;charset=utf-8');
 }
 function actionButton(parent,label,handler,disabled=false,cls=''){
- const b=add(parent,'button',label,cls);b.disabled=disabled;b.onclick=handler;return b;
+ const b=add(parent,'button',tr(label),cls);b.disabled=disabled;b.onclick=handler;return b;
 }
 async function copyText(text){
  try{await navigator.clipboard.writeText(text);$('note').textContent='Copied to clipboard'}
@@ -114,8 +152,19 @@ function details(row,x){
  }
  for(const v of x.volumes||[])add(d,'small',v.id+'   /   '+v.kind+'   /   '+v.size+' GiB   /   '+(v.encrypted?'Encrypted':'Unencrypted'),'wide');
  const bar=add(d,'section','','wide');
+ for(const v of x.volumes||[]){
+  if(['gp2','gp3'].includes(v.kind))actionButton(bar,'Grow '+v.id,()=>wizard(x,v),!permitted(x,'grow'));
+ }
+ if(x.disks.length&&!x.volumes)add(d,'small','Disk details unavailable. Check ec2:DescribeVolumes.','wide');
+ actionButton(bar,'Disks & backups',()=>inventory(x),busy);
+ actionButton(bar,'Change type',()=>tool('type',x),!permitted(x,'start'));
+ actionButton(bar,'Stop timer',()=>tool('timer',x),!permitted(x,'stop'));
+ actionButton(bar,'Update IP',()=>tool('ip',x),!permitted(x,'ip'));
  const windows=x.os.toLowerCase().includes('windows');
  const ready=x.state==='running'&&/^\d{1,3}(\.\d{1,3}){3}$/.test(x.ip);
+ if(windows)actionButton(bar,'Open RDP',async()=>{
+  try{await api('rdp',x.id,null,{address:x.ip})}catch(e){$('note').textContent=e.message}
+ },!ready||!cfg||busy);
  if(windows)actionButton(bar,'Download RDP',()=>save(x.id+'.rdp','full address:s:'+x.ip+'\r\nprompt for credentials:i:1\r\nredirectclipboard:i:0\r\n','application/x-rdp'),!ready||!cfg);
  else actionButton(bar,'Copy SSH',()=>{
   const user=prompt('Linux login name for this image','ubuntu');
@@ -126,6 +175,8 @@ function details(row,x){
 }
 function draw(){
  $('refresh').disabled=busy;statusPanel();
+ $('newPC').disabled=busy||!!(cfg&&(!cfg.account||!cfg.control));$('bill').disabled=busy||!!(cfg&&!cfg.account);
+ if(si&&!cfg)$('info').textContent='ආදර්ශ PC පමණයි. පිටුව නැවත විවෘත කළ විට වෙනස්කම් මැකේ.';
  $('total').textContent=pcs.length;
  for(const [id,state] of [['onCount','running'],['offCount','stopped']])
   $(id).textContent=pcs.filter(x=>x.state===state).length;
@@ -135,6 +186,7 @@ function draw(){
  if($('sort').value==='name')visible.sort((a,b)=>a.name.localeCompare(b.name));
  if($('sort').value==='disk')visible.sort((a,b)=>(b.storage??-1)-(a.storage??-1));
  for(const id of selected)if(!visible.some(x=>x.id===id))selected.delete(id);
+ $('filtered').textContent=visible.length<pcs.length?(pcs.length-visible.length)+' hidden by filters. Clear filters to see every PC.':'';
  const chosen=visible.filter(x=>selected.has(x.id));
  $('count').textContent=chosen.length+' selected';
  $('all').checked=!!visible.length&&chosen.length===visible.length;
@@ -156,18 +208,78 @@ function draw(){
   const stats=add(row,'div','');
   add(stats,'b',(x.cpu??'\u2014')+' vCPU \u00b7 '+(x.ram??'\u2014')+' GiB RAM');
   add(stats,'small',(x.storage??'\u2014')+' GiB EBS');
-  add(row,'span',x.state,x.state);
+  add(row,'span',tr(x.state),x.state);
   actionButton(row,x.ip||'No public IP',()=>copyText(x.ip),!x.ip,'ip').title='Copy public IP';
-  actionButton(row,expanded.has(x.id)?'Close':'Manage',()=>{if(expanded.has(x.id))expanded.delete(x.id);else expanded.add(x.id);draw()});
-  const a=x.state==='running'?'stop':'start';
-  actionButton(row,a==='stop'?'Stop':'Start',()=>run(a,[x]),!permitted(x,a),a);
+  const actions=add(row,'section','','actions');
+  actionButton(actions,'New PC like this',()=>wizard(x),!permitted(x,'create'),'create');
+  actionButton(actions,expanded.has(x.id)?'Close':'Manage',()=>{if(expanded.has(x.id))expanded.delete(x.id);else expanded.add(x.id);draw()});
+  for(const a of ['start','stop']){
+   const btn=actionButton(actions,a==='stop'?'Stop':'Start',()=>run(a,[x]),!permitted(x,a),a);
+   btn.title=btn.disabled?why(x,a):a+' '+x.name;
+  }
+  if(x.timer)add(row,'small','Auto stop / '+new Date(x.timer*1000).toLocaleString(),'wide');
+  if(x.event)add(row,'small',x.event,'wide');
+  if(!permitted(x,'stop'))add(row,'small','Stop: '+why(x,'stop'),'wide why');
   if(expanded.has(x.id))details(row,x);
  }
  if(!visible.length)add(box,'p',busy?'Loading\u2026':'No matching PCs');
 }
-async function api(action,id,name){
- const r=await fetch('/api',{method:'POST',headers:{'X-Session':cfg.token,'Content-Type':'application/json'},body:JSON.stringify({action,id,name,profile:$('profile').value,region:$('region').value})});
- if(!r.ok)throw Error();return r.json()
+function why(x,a){
+ if(cfg&&!cfg.control)return 'Read only. Reopen in LIVE CONTROL.';
+ if(busy)return 'Checking AWS state...';
+ if(!x.ebs)return 'Requires an EBS-backed PC.';
+ return a==='stop'?'Available when running.':'Available when stopped.';
+}
+$('showAll').onclick=()=>{$('filter').value=$('query').value='';draw()};
+function wizard(x,v){
+ const op=v?'grow':'create', dlg=$('wizard');
+ $('wizTitle').textContent=v?'Increase disk capacity':'Launch one new PC';
+ $('sourceText').textContent=x.name+' / '+x.id+' / '+(v?v.id+' / '+v.size+' GiB':x.kind);
+ $('nameField').hidden=$('ipField').hidden=!!v;
+ $('pcname').required=!v;$('pcname').value=v?'':(x.name+' 2').slice(0,80);
+ $('publicIP').checked=false;$('gib').min=v?v.size+1:1;$('gib').value=v?Math.min(v.size*2,16384):64;
+ $('problem').textContent='';
+ $('wizHint').textContent=v?'Enter the final size, not the amount to add. Back up first. EBS expansion is not reversible in place. The OS may need a separate filesystem extension.':'Uses the original AMI, instance type, subnet, key and security groups. Current files are not copied. Review network rules before launch.';
+ $('cancelBtn').onclick=()=>dlg.close();
+ dlg.oncancel=e=>{if(busy)e.preventDefault()};
+ $('configForm').onsubmit=async e=>{
+  e.preventDefault();if(busy||!permitted(x,op))return;
+  const plan={op,source:x.id,volume:v?.id,old:v?.size,size:Number($('gib').value),name:$('pcname').value.trim(),public:$('publicIP').checked};
+  if(!v&&!plan.name)return;
+  busy=true;draw();
+  for(const id of ['reviewBtn','cancelBtn','gib','pcname','publicIP'])$(id).disabled=true;
+  let sent=false;
+  try{
+   $('problem').textContent='Checking request...';
+   const preview=cfg?await api('review',null,null,{plan}):{summary:'Simulated only / '+(v?v.id:plan.name)+' / '+plan.size+' GiB'};
+   $('problem').textContent='';
+   if(!confirm((cfg?cfg.account+' / '+cfg.region:'DEMO')+'\nSource: '+x.id+'\n'+preview.summary+'\n\nProceed?'))return;
+   let msg;
+   if(cfg){
+    sent=true;
+    const result=await api('apply',null,null,{ticket:preview.ticket});msg=result.message;
+   }else if(v){
+    x.storage+=plan.size-v.size;v.size=plan.size;msg='Simulated disk growth';
+   }else{
+    const n=pcs.length+1;
+    pcs.push({...x,name:plan.name,id:'demo-'+n,ip:plan.public?'192.0.2.'+(10+n):'',private:'10.0.0.'+(10+n),state:'running',storage:plan.size,disks:['vol-demo'+n],volumes:[{id:'vol-demo'+n,kind:'gp3',encrypted:true,size:plan.size}]});
+    msg='Simulated launch';
+   }
+   dlg.close();$('filter').value=$('query').value='';record(msg);$('note').textContent=msg;
+   if(cfg)pcs=await api('list');stamp()
+  }catch(err){
+   if(sent){dlg.close();failure(op,err)}
+   else $('problem').textContent='Preview failed. '+err.message;
+  }finally{
+   for(const id of ['reviewBtn','cancelBtn','gib','pcname','publicIP'])$(id).disabled=false;
+   busy=false;draw();
+  }
+ };
+ dlg.showModal();
+}
+async function api(action,id,name,extra={}){
+ const r=await fetch('/api',{method:'POST',headers:{'X-Session':cfg.token,'Content-Type':'application/json'},body:JSON.stringify({...extra,action,id,name,profile:$('profile').value,region:$('region').value})});
+ const data=await r.json();if(!r.ok)throw Error(data.error||'Session changed. Reload this page.');return data
 }
 async function run(action,targets){
  if(busy||!targets.length||!targets.every(x=>permitted(x,action)))return;
@@ -184,6 +296,8 @@ async function run(action,targets){
    msg='Request accepted \u00b7 '+msg+(res.snapshots?' \u00b7 '+res.snapshots.join(', '):'');
   }else{
    for(const x of targets){
+    if(action==='snapshot')for(const v of x.volumes||[])storeFor(x).snapshots.push({date:new Date().toLocaleString(),source:v.id,id:'snap-'+v.id+'-'+Date.now(),size:v.size,state:'completed'});
+    if(action==='stop')x.timer=null;
     if(action==='rename')x.name=name;
     if(['start','stop'].includes(action)){
      x.state=action==='start'?'running':'stopped';x.ip=action==='start'?'192.0.2.'+(10+pcs.indexOf(x)):'';
@@ -192,24 +306,161 @@ async function run(action,targets){
    msg='Simulated \u00b7 '+msg;
   }
   record(msg);$('note').textContent=msg;selected.clear();
+  if(['start','stop'].includes(action))$('filter').value='';
   if(cfg)pcs=await api('list');
   stamp()
- }catch{failure(action)}
+ }catch(err){failure(action,err)}
  finally{busy=false;draw()}
 }
 function stamp(){$('time').textContent='Updated '+new Date().toLocaleTimeString()}
-function failure(action){
+function failure(action,err){
  pcs=[];$('time').textContent='';
- $('note').textContent='Could not verify AWS state. Check the console before retrying.';
+ $('note').textContent=(err?.message||'')+' Could not verify AWS state. Check the console before retrying.';
  record(action+' \u00b7 status unknown');
 }
 async function update(){
  if(busy)return;
  busy=true;draw();
  try{if(cfg)pcs=await api('list');stamp();$('note').textContent=''}
- catch{failure('refresh')}
+ catch(err){failure('refresh',err)}
  finally{busy=false;draw()}
 }
+let si=false;
+const translations={'Cloud PCs':'ක්ලවුඩ් පරිගණක','Manage':'පාලනය','Close':'වසන්න','Start':'ආරම්භ කරන්න','Stop':'නවත්වන්න','Reboot':'නැවත අරඹන්න','New PC like this':'මෙවැනි PC එකක්','New PC':'අලුත් PC','Disks & backups':'ඩිස්ක් සහ උපස්ථ','Restore':'ප්‍රතිසාධනය','Attach':'සම්බන්ධ කරන්න','Detach':'වෙන් කරන්න','New disk':'අලුත් ඩිස්ක්','Update IP':'IP යාවත්කාලීන කරන්න','Stop timer':'නවත්වන වේලාව','Change type':'RAM / CPU වෙනස් කරන්න','Open RDP':'RDP විවෘත කරන්න','Back up disks':'උපස්ථ ගන්න','Rename':'නම වෙනස් කරන්න','running':'ක්‍රියාත්මකයි','stopped':'නවතා ඇත','No public IP':'පොදු IP නැත','All states':'සියලු තත්ත්ව','Refresh':'යළි බලන්න','Clear filters':'පෙරහන් ඉවත් කරන්න','Billing':'වියදම්','Total PCs':'මුළු PC ගණන','Running':'ක්‍රියාත්මකයි','Stopped':'නවතා ඇත','EBS capacity':'ඩිස්ක් ධාරිතාව','Session activity':'මෑත ක්‍රියා','Export CSV':'CSV ගන්න','Cancel':'අවලංගු කරන්න','Review changes':'තහවුරු කිරීමට බලන්න','Connect AWS':'AWS සම්බන්ධ කරන්න','Disconnect':'විසන්ධි කරන්න','Download RDP':'RDP ගන්න','Copy SSH':'SSH පිටපත් කරන්න','No matching PCs':'ගැළපෙන PC නැහැ','PC name':'PC නම','Disk size (GiB)':'ඩිස්ක් ඉඩ (GiB)','Key pair name':'Key pair නම','Minutes (0 cancels)':'මිනිත්තු (0 දුන් විට අවලංගු වේ)','Instance type':'පරිගණක වර්ගය'};
+const tr=t=>si?(translations[t]||t):t;
+const choose=(a,b)=>si?b:a;
+function language(){
+ si=!si;document.documentElement.lang=si?'si':'en';
+ $('lang').textContent=si?'English':'සිංහල';
+ for(const el of document.querySelectorAll('[data-label]'))el.textContent=tr(el.dataset.label);
+ $('query').placeholder=choose('Search PCs, IP or zone','PC නම, IP හෝ කලාපය සොයන්න');
+ draw()
+}
+$('lang').onclick=language;
+$('theme').onclick=()=>{const dark=document.body.classList.toggle('dark');$('theme').textContent=dark?'☀ Light':'☾ Dark'};
+const sizes={'t3.medium':[2,4],'t3.large':[2,8],'m7i-flex.large':[2,8],'m7i-flex.xlarge':[4,16],'m7i-flex.2xlarge':[8,32],'m7i-flex.4xlarge':[16,64]};
+const fields={
+ custom:[['name','PC name','Workstation'],['ami','AMI ID · Windows / Ubuntu',cfg?'':'ami-demo-windows'],['kind','Instance type','m7i-flex.large'],['size','Disk size (GiB)',64],['key','Key pair name',cfg?'':'demo'],['subnet','Subnet ID',cfg?'':'subnet-demo'],['group','Security group ID',cfg?'':'sg-demo'],['public','Public IPv4 (additional cost)',false]],
+ disk:[['size','Disk size (GiB)',32]],type:[['kind','Instance type','m7i-flex.xlarge']],
+ timer:[['minutes','Minutes (0 cancels)',60]],ip:[['rule','Security group rule ID',cfg?'':'sgr-demo']],
+ attach:[['device','Device /dev/sdf to /dev/sdp','/dev/sdf']],restore:[],detach:[]
+};
+const labels={custom:'New PC',disk:'New disk',type:'Change type',timer:'Stop timer',ip:'Update IP',attach:'Attach',detach:'Detach',restore:'Restore'};
+const demoStore=new Map();
+function storeFor(x){
+ if(!demoStore.has(x.id))demoStore.set(x.id,{disks:[],snapshots:[]});
+ return demoStore.get(x.id)
+}
+function simulate(x,d){
+ if(d.op==='custom'){
+  const n=pcs.length+1,[cpu,ram]=sizes[d.kind],id='vol-created'+n;
+  pcs.push({id:'demo-'+n,name:d.name,os:d.ami.toLowerCase().includes('ubuntu')?'Linux/UNIX':'Windows',kind:d.kind,state:'running',cpu,ram,storage:d.size,ip:d.public?'192.0.2.'+n:'',private:'10.1.0.'+n,groups:[d.group],ebs:true,zone:'ap-south-1a',disks:[id],volumes:[{id,size:d.size,kind:'gp3',encrypted:true}]});
+  $('filter').value=$('query').value='';
+ }else if(d.op==='type'){x.kind=d.kind;[x.cpu,x.ram]=sizes[d.kind]}
+ else if(d.op==='ip')x.event='Demo access / 192.0.2.24/32';
+ else if(d.op==='timer')x.timer=d.minutes?Date.now()/1000+d.minutes*60:null;
+ else{
+  const inv=storeFor(x);
+  if(['disk','restore'].includes(d.op))inv.disks.push({id:'vol-extra'+Date.now(),size:d.size,kind:'gp3',encrypted:true,state:'available'});
+  else{
+   const v=inv.disks.find(i=>i.id===d.volume);
+   if(d.op==='attach'){v.state='in-use';x.disks.push(v.id);x.volumes.push(v);x.storage+=v.size}
+   else{v.state='available';x.disks=x.disks.filter(id=>id!==v.id);x.volumes=x.volumes.filter(i=>i.id!==v.id);x.storage-=v.size}
+  }
+ }
+ return 'Demo / '+labels[d.op]
+}
+function tool(op,x=null,extra={}){
+ if(busy||cfg&&(!cfg.control||!cfg.account))return;
+ const dlg=$('tools'), form=$('toolForm'), area=$('fields');
+ area.replaceChildren();$('toolTitle').textContent=tr(labels[op]);
+ const hint={
+  custom:choose('Use an existing single-disk x86-64 AMI, subnet, security group and key in this region. Verify access before launch.','මේ කලාපයේ AMI, subnet, security group සහ key තෝරන්න. ගාස්තු අය විය හැකියි.'),
+  type:choose('PC must be stopped. New rates may apply.','PC එක නවතා තිබිය යුතුයි. ගාස්තු වෙනස් විය හැකියි.'),
+  timer:choose('This local timer requires the server, computer and connection to stay on. Disconnect cancels it. Save work first.','වේලාව එන තුරු මේ PC එක, CMD සහ අන්තර්ජාලය ක්‍රියාත්මකව තබන්න. විසන්ධි කළොත් අවලංගු වේ.'),
+  ip:'Review detects your IPv4 via checkip.amazonaws.com. Only an existing TCP /32 rule named CloudPilot in its Description can be updated. Shared groups affect other PCs.',
+  disk:'Creates a billable encrypted data volume. Attach separately after it becomes available.',
+  restore:'Restore '+extra.snapshot+' to a new billable data volume. Existing files stay intact.',
+  attach:'Attach '+extra.volume+' to a stopped PC. Check device names before applying.',
+  detach:'Detach '+extra.volume+' from this stopped PC. Storage remains billable.'
+ };
+ $('toolHint').textContent=(x?x.name+' / '+x.id+' · ':'')+hint[op];
+ const inputs=[];
+ for(const [key,label,initial] of fields[op]){
+  const l=add(area,'label',tr(label)),e=add(l,key==='kind'?'select':'input','');
+  if(key==='kind')for(const [name,s] of Object.entries(sizes))add(e,'option',name+' · '+s[0]+' vCPU / '+s[1]+' GiB').value=name;
+  else if(initial===false)e.type='checkbox';
+  else if(typeof initial==='number'){e.type='number';e.min=key==='minutes'?0:1;e.max=key==='minutes'?1440:16384}
+  e.required=initial!==false;e.value=initial;inputs.push([key,e]);
+ }
+ $('toolError').textContent='';$('toolCancel').onclick=()=>dlg.close();
+ dlg.oncancel=e=>{if(busy)e.preventDefault()};
+ form.onsubmit=async e=>{
+  e.preventDefault();if(busy)return;
+  const plan={op,source:x?.id,...extra};
+  for(const [k,input] of inputs)plan[k]=input.type==='checkbox'?input.checked:input.type==='number'?Number(input.value):String(input.value).trim();
+  busy=true;draw();$('toolSubmit').disabled=$('toolCancel').disabled=true;
+  let sent=false;
+  try{
+   $('toolError').textContent='Reviewing...';
+   const preview=cfg&&op!=='timer'?await api('review',null,null,{plan}):{summary:op==='timer'?(plan.minutes?'Stop in '+plan.minutes+' minutes. Work may be lost.':'Cancel scheduled stop?'):JSON.stringify(plan,null,2)};
+   $('toolError').textContent='';
+   if(!confirm((cfg?cfg.account+' / '+cfg.region:'Simulation')+'\n'+(x?x.id+'\n':'')+preview.summary+'\nProceed?'))return;
+   let msg;
+   if(!cfg)msg=simulate(x,plan);
+   else{
+    sent=true;
+    if(op==='timer'){await api('timer',x.id,null,{minutes:plan.minutes});msg=plan.minutes?'Stop timer set':'Timer cancelled'}
+    else msg=(await api('apply',null,null,{ticket:preview.ticket})).message;
+   }
+   record(msg);$('note').textContent=msg;dlg.close();
+   if(cfg)pcs=await api('list');stamp()
+  }catch(err){if(sent){dlg.close();failure(op,err)}else $('toolError').textContent=err.message}
+  finally{busy=false;$('toolSubmit').disabled=$('toolCancel').disabled=false;draw()}
+ };
+ dlg.showModal()
+}
+async function inventory(x){
+ const dlg=$('inventory'),area=$('resources');area.replaceChildren();
+ $('invTitle').textContent=x.name+' / '+tr('Disks & backups');dlg.showModal();
+ const locked=!!cfg&&!cfg.control;
+ actionButton(area,tr('New disk'),()=>{dlg.close();tool('disk',x)},locked);
+ add(area,'p','CloudPilot data disks · stop the PC before attaching or detaching.');
+ try{
+  const data=cfg?await api('inventory',x.id):storeFor(x);
+  if(!data.disks.length)add(area,'small','No CloudPilot data disks');
+  for(const disk of data.disks){
+   const line=add(area,'section','');
+   add(line,'p',disk.id+' / '+disk.size+' GiB / '+disk.state);
+   const op=disk.state==='available'?'attach':'detach';
+   actionButton(line,tr(labels[op]),()=>{dlg.close();tool(op,x,{volume:disk.id})},locked||x.state!=='stopped'||!['available','in-use'].includes(disk.state));
+  }
+  add(area,'h3','EBS snapshots');
+  if(!data.snapshots.length)add(area,'small','Use Manage → Back up disks first.');
+  for(const snap of data.snapshots){
+   add(area,'p',[snap.date,snap.source,snap.id,snap.size+' GiB',snap.state].join(' / '));
+   actionButton(area,tr('Restore'),()=>{dlg.close();tool('restore',x,{snapshot:snap.id,size:snap.size})},locked||snap.state!=='completed')
+  }
+ }catch(e){add(area,'p',e.message)}
+}
+$('invClose').onclick=()=>$('inventory').close();
+$('newPC').onclick=()=>tool('custom');
+$('bill').onclick=async()=>{
+ if(busy||cfg&&!cfg.account)return;
+ if(cfg&&!confirm('Request month-to-date AWS Cost Explorer data and Free Tier plan credit balance? API fees may apply.'))return;
+ busy=true;draw();$('bill').disabled=true;
+ try{
+  const b=cfg?await api('costs'):{cost:'12.80 USD',credits:'87.20 USD'};
+  $('money').hidden=false;
+  $('money').textContent=(cfg?'AWS · ':'Demo · ')+choose('Month to date (estimate)','මේ මාසයේ ඇස්තමේන්තුව')+'   '+b.cost+'     /     '+choose('Free Tier plan credits','ඉතිරි Free Tier බැර')+'   '+b.credits;
+ }catch(e){$('note').textContent=e.message}
+ finally{busy=false;draw()}
+};
+if(!cfg&&typeof window!=='undefined')setInterval(()=>{
+ for(const x of pcs)if(x.timer&&x.timer<=Date.now()/1000){x.state='stopped';x.timer=null;x.ip='';draw()}
+},1000);
+
+
 $('all').onchange=()=>{selected.clear();if($('all').checked)visible.forEach(x=>selected.add(x.id));draw()};
 $('export').onclick=exportCSV;
 $('query').oninput=$('sort').onchange=$('filter').onchange=draw;

@@ -1,3 +1,5 @@
+from provision import review, apply_plan
+import controls
 import subprocess
 import argparse, json, secrets, webbrowser
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -5,6 +7,7 @@ from pathlib import Path
 
 class Fleet:
     def __init__(self, session, region, control=False):
+        self.session, self.timers, self.events = session, {}, {}
         self.client = session.client("ec2", region_name=region)
         self.account = session.client("sts", region_name=region).get_caller_identity()["Account"]
         self.region, self.control = region, control
@@ -21,6 +24,8 @@ class Fleet:
                     name = next((t["Value"] for t in i.get("Tags", []) if t["Key"] == "Name"), "")
                     result.append(dict(id=i["InstanceId"], name=name or i["InstanceId"],
                         os=i.get("PlatformDetails","Linux/UNIX"), kind=i["InstanceType"],
+                        timer=self.timers.get(i["InstanceId"], (None,))[0],
+                        event=self.events.get(i["InstanceId"], ""),
                         zone=i.get("Placement", {}).get("AvailabilityZone", ""),
                         private=i.get("PrivateIpAddress", ""),
                         groups=[g["GroupId"] for g in i.get("SecurityGroups", [])],
@@ -92,6 +97,12 @@ class Fleet:
             fn(InstanceIds=ids)
         return {}
 
+class Dashboard(HTTPServer):
+    def service_actions(self):
+        if self.fleet and self.fleet.timers:
+            controls.tick(self.fleet)
+
+
 class Handler(BaseHTTPRequestHandler):
     def reply(self, code, data, mime="application/json"):
         self.send_response(code)
@@ -147,11 +158,33 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError
             if action == "list":
                 return self.reply(200,json.dumps(f.list()))
-            result = f.change(action, req["id"], req.get("name"))
+            if action == "costs":
+                result = controls.costs(f)
+            elif action == "timer":
+                result = controls.schedule(f,req["id"],req["minutes"])
+            elif action == "rdp":
+                result = controls.rdp(f,req["id"],req["address"])
+            elif action == "inventory":
+                key = req["id"]
+                controls.instance(f,key)
+                disks = f.client.describe_volumes(Filters=[dict(Name="tag:CloudPilotSource",Values=[key])])
+                snaps = f.client.describe_snapshots(OwnerIds=["self"], Filters=[
+                    dict(Name="description",Values=["CloudPilot backup of "+key])],MaxResults=100)
+                result = dict(disks=[dict(id=v["VolumeId"],size=v["Size"],state=v["State"]) for v in disks["Volumes"]],
+                    snapshots=[dict(id=v["SnapshotId"],size=v["VolumeSize"],state=v["State"],
+                                    source=v["VolumeId"],date=str(v["StartTime"])) for v in snaps["Snapshots"]])
+            elif action == "review":
+                result = review(f, req["plan"])
+            elif action == "apply":
+                result = apply_plan(f, req["ticket"])
+            else:
+                result = f.change(action, req["id"], req.get("name"))
             self.reply(200, json.dumps(result))
         except Exception as e:
             print(type(e).__name__)
-            self.reply(400,"{}")
+            code = getattr(e, "response", {}).get("Error", {}).get("Code", type(e).__name__)
+            message = str(e) if type(e) is ValueError and e.args else code
+            self.reply(400, json.dumps({"error": message[:160]}))
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
@@ -164,7 +197,7 @@ if __name__ == "__main__":
         webbrowser.open(Path(__file__).with_name("CloudPilot.html").resolve().as_uri())
     else:
         import boto3
-        with HTTPServer(("127.0.0.1",0), Handler) as s:
+        with Dashboard(("127.0.0.1",0), Handler) as s:
             s.session = boto3.Session
             base = s.session()
             s.profiles = sorted(base.available_profiles)
