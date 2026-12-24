@@ -12,5 +12,16 @@ eval(fs.readFileSync('CloudPilot.html','utf8').split('<script>')[1].split('</scr
  yes=true;await click(1);assert.equal(nodes.onCount.textContent,1);
  nodes.query.value='ubuntu';nodes.query.oninput();assert.equal(nodes.rows.children.length,1);
  nodes.filter.value='running';nodes.filter.onchange();assert.equal(nodes.rows.children[0].textContent,'No matching PCs');
+ nodes.query.value='';nodes.filter.value='stopped';nodes.filter.onchange();
+ nodes.all.checked=true;nodes.all.onchange();
+ assert.equal(nodes['bulk-stop'].disabled,true);
+ assert.equal(nodes['bulk-start'].disabled,false);
+ await nodes['bulk-start'].onclick();
+ assert.equal(nodes.onCount.textContent,3);
+ assert.equal(nodes.capacity.textContent,'178 GiB');
+ nodes.filter.value='';nodes.filter.onchange();
+ nodes.rows.children[0].children.at(-2).onclick();
+ assert.equal(nodes.rows.children[0].children.at(-1).className,'details');
+ assert.match(nodes.log.textContent,/Simulated/);
  console.log('Demo checks passed')
 })();

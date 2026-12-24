@@ -9,7 +9,7 @@ class Fleet:
         self.account = session.client("sts", region_name=region).get_caller_identity()["Account"]
         self.region, self.control = region, control
 
-    def list(self):
+    def list(self, details=True):
         pages = self.client.get_paginator("describe_instances").paginate()
         result = []
         for page in pages:
@@ -21,18 +21,76 @@ class Fleet:
                     name = next((t["Value"] for t in i.get("Tags", []) if t["Key"] == "Name"), "")
                     result.append(dict(id=i["InstanceId"], name=name or i["InstanceId"],
                         os=i.get("PlatformDetails","Linux/UNIX"), kind=i["InstanceType"],
+                        zone=i.get("Placement", {}).get("AvailabilityZone", ""),
+                        private=i.get("PrivateIpAddress", ""),
+                        groups=[g["GroupId"] for g in i.get("SecurityGroups", [])],
+                        disks=[b["Ebs"]["VolumeId"] for b in i.get("BlockDeviceMappings", []) if "Ebs" in b],
                         ip=i.get("PublicIpAddress",""), state=state,
                         ebs=i.get("RootDeviceType") == "ebs"))
+        if details and result:
+            self.hardware(result)
         return result
 
-    def change(self, action, target):
-        if not self.control or action not in ("start", "stop"):
+    def hardware(self, rows):
+        types, disks = {}, {}
+        for field, request, param, key, identifier, table in [
+            ("kind", self.client.describe_instance_types, "InstanceTypes",
+             "InstanceTypes", "InstanceType", types),
+            ("disks", self.client.describe_volumes, "VolumeIds",
+             "Volumes", "VolumeId", disks)
+        ]:
+            ids = sorted({item for row in rows for item in
+                          ([row[field]] if field == "kind" else row[field])})
+            for offset in range(0, len(ids), 50):
+                try:
+                    records = request(**{param: ids[offset:offset + 50]})[key]
+                    table.update({record[identifier]: record for record in records})
+                except Exception as exc:
+                    # Optional metadata can be unavailable with narrow IAM policies.
+                    print("Metadata unavailable", field, type(exc).__name__)
+                    break
+        for row in rows:
+            info = types.get(row["kind"])
+            if info:
+                row["ram"] = info["MemoryInfo"]["SizeInMiB"] / 1024
+                row["cpu"] = info["VCpuInfo"]["DefaultVCpus"]
+            if all(v in disks for v in row["disks"]):
+                row["storage"] = sum(disks[v]["Size"] for v in row["disks"])
+                row["volumes"] = [
+                    dict(id=v, size=disks[v]["Size"], kind=disks[v]["VolumeType"],
+                         encrypted=disks[v]["Encrypted"]) for v in row["disks"]]
+
+    def change(self, action, target, name=None):
+        allowed = {"start": {"stopped"}, "stop": {"running"}, "reboot": {"running"},
+                   "rename": {"running", "stopped"}, "snapshot": {"stopped", "running"}}
+        if not self.control or action not in allowed:
             raise ValueError
-        expected = "stopped" if action == "start" else "running"
-        if not any(i["id"] == target and i["ebs"] and i["state"] == expected for i in self.list()):
+        ids = target if isinstance(target, list) else [target]
+        if not 1 <= len(ids) <= 20 or len(ids) != len(set(ids)):
             raise ValueError
-        fn = self.client.start_instances if action == "start" else self.client.stop_instances
-        fn(InstanceIds=[target])
+        rows = {r["id"]: r for r in self.list(details=False)}
+        for key in ids:
+            row = rows.get(key)
+            if not row or not row["ebs"] or row["state"] not in allowed[action]:
+                raise ValueError
+        if action in ("rename", "snapshot") and len(ids) != 1:
+            raise ValueError
+        if action == "rename":
+            if not isinstance(name, str) or not 1 <= len(name.strip()) <= 80 or not name.isprintable():
+                raise ValueError
+            self.client.create_tags(Resources=ids, Tags=[dict(Key="Name", Value=name.strip())])
+        elif action == "snapshot":
+            if not rows[ids[0]]["disks"]:
+                raise ValueError
+            response = self.client.create_snapshots(
+                InstanceSpecification={"InstanceId": ids[0], "ExcludeBootVolume": False},
+                Description="CloudPilot backup of " + ids[0])
+            return {"snapshots": [item["SnapshotId"] for item in response["Snapshots"]]}
+        else:
+            fn = {"start": self.client.start_instances, "stop": self.client.stop_instances,
+                  "reboot": self.client.reboot_instances}[action]
+            fn(InstanceIds=ids)
+        return {}
 
 class Handler(BaseHTTPRequestHandler):
     def reply(self, code, data, mime="application/json"):
@@ -62,7 +120,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(403,"{}")
         try:
             size = int(self.headers.get("Content-Length",0))
-            if not 0 < size < 512:
+            if not 0 < size < 4096:
                 raise ValueError
             req = json.loads(self.rfile.read(size))
             f = self.server.fleet
@@ -89,8 +147,8 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError
             if action == "list":
                 return self.reply(200,json.dumps(f.list()))
-            f.change(req["action"],req["id"])
-            self.reply(200,"{}")
+            result = f.change(action, req["id"], req.get("name"))
+            self.reply(200, json.dumps(result))
         except Exception as e:
             print(type(e).__name__)
             self.reply(400,"{}")

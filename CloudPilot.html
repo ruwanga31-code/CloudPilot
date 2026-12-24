@@ -6,6 +6,7 @@
 nav,main{max-width:1080px;margin:auto;padding:22px 5%}nav,section,article,footer{display:flex;align-items:center;gap:16px;flex-wrap:wrap}nav b{font-size:22px;letter-spacing:-1px;margin-right:auto}nav span{color:#92e4d8}svg{vertical-align:middle;margin-right:10px}h1{font-size:34px;letter-spacing:-1.4px;margin:24px auto 20px 0}aside,article{background:white;border:1px solid #dce4ef;border-radius:15px;padding:20px}aside{flex:1;color:#586984}strong{display:block;font-size:30px;color:#142340;margin-top:5px}aside:first-child{background:#234ac0;color:#deebff}aside:first-child strong{color:white}aside:nth-child(2) strong{color:#00866b}
 input,button,select{font:inherit;border:1px solid #d5dfeb;border-radius:9px;background:white;color:inherit;padding:10px 14px}button{cursor:pointer;font-weight:600}button:hover{background:#edf2fc}button:disabled{opacity:.5;cursor:default}input{flex:1;min-width:120px}article{margin:10px 0;overflow-wrap:anywhere}article div{flex:2;min-width:145px}small{display:block;color:#61718b;margin-top:5px}article span{font-size:13px;padding:6px 12px;border-radius:25px;background:#eef1f7;text-transform:capitalize}span.running{background:#dcf8ef;color:#046955}article button:last-child{width:86px;color:#2048b8}article button.stop{color:#b42f47}p,footer{color:#53637e;font-size:14px}p{margin:24px 0 18px}footer{justify-content:space-between;margin-top:26px}#note{font-weight:600;color:#2149b0}
 [hidden]{display:none!important}#panel{background:white;border:1px solid #dce4ef;border-radius:15px;padding:16px;margin-bottom:18px;gap:10px}#panel select{max-width:100%}#connect{background:#234ac0;color:white}#panel small{width:100%}#mode{font-weight:600}
+nav,main{max-width:1260px}main{padding-top:8px}body{background:#f4f7fa}header{background:linear-gradient(115deg,#0c2038,#163961)}aside:first-child{background:linear-gradient(120deg,#2447b3,#466deb)}aside{min-width:150px}aside strong{font-size:26px}input[type=checkbox]{min-width:16px;flex:none;width:16px;height:16px;accent-color:#285cd9}article{gap:12px;box-shadow:0 3px 9px #0b275006}article div{min-width:155px}article div:nth-child(3){font-size:13px}article button,.toolbar button{padding:9px 13px;font-size:13px}.toolbar{margin:15px 0;gap:9px}.toolbar label{display:flex;align-items:center;gap:7px;margin-right:auto;color:#456}button.start{background:#234ac0;color:white!important}button.stop{border-color:#f2c7d0}.details{width:100%;border-top:1px solid #dce4ef;padding:14px 0 0;gap:12px;font-size:13px}.details small{margin-bottom:6px}.wide{width:100%}.details button:last-child{width:auto}.ip{font-family:monospace;color:#32528a;background:#f4f7fc}.toolbar,#note{font-size:14px}summary{cursor:pointer;font-weight:600}details{margin-top:20px;padding:18px;background:#e8eff7;border-radius:14px}pre{white-space:pre-wrap;overflow-wrap:anywhere}button:disabled{opacity:.48}#mode{letter-spacing:1px;font-size:13px}@media(max-width:650px){main,nav{padding:14px}section{gap:8px}aside{padding:12px;min-width:125px}article div{min-width:135px}h1{font-size:26px}article{padding:15px}.toolbar label{width:100%}input[type=search]{flex-basis:100%}}
 </style>
 <header><nav><b><svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#466cff"/><path fill="#fff" d="M5 19 30 6 19 31l-3-10 8-9-10 7z"/></svg>CloudPilot</b><span id="mode"></span></nav></header>
 <main><section><h1>Cloud PCs</h1><button id="refresh">↻ Refresh</button></section>
@@ -16,16 +17,20 @@ input,button,select{font:inherit;border:1px solid #d5dfeb;border-radius:9px;back
 <button id="disconnect">Disconnect</button>
 <label><input type="checkbox" id="auto" style="min-width:0" checked> Refresh every 30s</label>
 <small id="hint"></small></section>
-<section><aside>Total PCs<strong id="total"></strong></aside><aside>● Running<strong id="onCount"></strong></aside><aside>Stopped<strong id="offCount"></strong></aside></section>
+<section><aside>Total PCs<strong id="total"></strong></aside><aside>● Running<strong id="onCount"></strong></aside><aside>Stopped<strong id="offCount"></strong></aside><aside>EBS capacity<strong id="capacity"></strong></aside></section>
 <p id="info"></p><section><input type="search" id="query" aria-label="Search" placeholder="Search by name, instance ID or IP"><select id="filter" aria-label="State"><option value="">All states</option><option>running</option><option>stopped</option></select></section>
-<p id="note" role="status"></p><div id="rows"></div><footer>CloudPilot v0.2.0 <span id="time"></span></footer></main>
+<section class="toolbar"><label><input type="checkbox" id="all"> Select visible <span id="count"></span></label>
+<button id="bulk-start">Start</button><button id="bulk-stop">Stop</button><button id="bulk-reboot">Reboot</button>
+<select id="sort" aria-label="Sort"><option value="">Default order</option><option value="name">Name A-Z</option><option value="disk">Largest disk total</option></select>
+<button id="export">Export CSV</button></section>
+<p id="note" role="status"></p><div id="rows"></div><details><summary>Session activity</summary><pre id="log">No actions yet</pre></details><footer>CloudPilot v0.3.0 <span id="time"></span></footer></main>
 <script>
 const cfg=/*CONFIG*/null, $=id=>document.getElementById(id);
 let busy=false, pcs=cfg?[]:[
  {name:'PC 01 · Windows',os:'Windows',kind:'t3.large',ip:'192.0.2.10',state:'running'},
  {name:'PC 02 · Windows',os:'Windows',kind:'t3.large',ip:'',state:'stopped'},
  {name:'PC 03 · Ubuntu',os:'Linux/UNIX',kind:'t3.medium',ip:'',state:'stopped'}
-].map((x,i)=>({...x,id:'demo-0'+(i+1),ebs:true}));
+].map((x,i)=>({...x,id:'demo-0'+(i+1),ebs:true,private:'10.0.0.'+(10+i),zone:'ap-south-1a',groups:['sg-demo'],cpu:2,ram:i===2?4:8,storage:i===2?50:64,disks:['vol-demo'+i],volumes:[{id:'vol-demo'+i,kind:'gp3',encrypted:true,size:i===2?50:64}]}));
 if(cfg){
  $('panel').hidden=false;
  for(const name of cfg.profiles)add($('profile'),'option',name).value=name;
@@ -45,7 +50,7 @@ async function switchAccount(action){
  try{
   const result=await api(action);
   cfg.token=result.token;cfg.account=result.account||'';cfg.region=$('region').value;
-  pcs=result.pcs||[];$('filter').value=$('query').value='';
+  selected.clear();expanded.clear();historyRows=[];$('log').textContent='No actions yet';pcs=result.pcs||[];$('filter').value=$('query').value='';
   $('time').textContent=cfg.account?'Updated '+new Date().toLocaleTimeString():'';
   $('note').textContent=cfg.account?'Connected to AWS':'Disconnected from CloudPilot';
  }catch{
@@ -69,46 +74,144 @@ function statusPanel(){
 function add(parent,tag,label,cls=''){
  const e=document.createElement(tag);e.textContent=label;e.className=cls;parent.append(e);return e
 }
+const selected=new Set(), expanded=new Set();
+let visible=[], historyRows=[];
+function record(text){
+ historyRows.unshift(new Date().toLocaleTimeString()+'   '+text);
+ historyRows=historyRows.slice(0,30);$('log').textContent=historyRows.join('\n');
+}
+function save(name,data,type){
+ const url=URL.createObjectURL(new Blob([data],{type}));
+ const link=document.createElement('a');link.href=url;link.download=name;link.click();
+ setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+function exportCSV(){
+ const keys=['name','id','state','os','kind','zone','cpu','ram','storage','ip','private'];
+ const quote=value=>{
+  let v=String(value??'').replace(/[\r\n\t]/g,' ');
+  if(/^\s*[=+\-@]/.test(v))v="'"+v;
+  return '"'+v.replaceAll('"','""')+'"';
+ };
+ save('CloudPilot-inventory.csv',[keys.join(','),...visible.map(x=>keys.map(k=>quote(x[k])).join(','))].join('\r\n'),'text/csv;charset=utf-8');
+}
+function actionButton(parent,label,handler,disabled=false,cls=''){
+ const b=add(parent,'button',label,cls);b.disabled=disabled;b.onclick=handler;return b;
+}
+async function copyText(text){
+ try{await navigator.clipboard.writeText(text);$('note').textContent='Copied to clipboard'}
+ catch{prompt('Copy this value',text)}
+}
+function permitted(x,action){
+ if(!x.ebs||busy||(cfg&&!cfg.control))return false;
+ if(action==='start')return x.state==='stopped';
+ if(['stop','reboot'].includes(action))return x.state==='running';
+ return ['running','stopped'].includes(x.state);
+}
+function details(row,x){
+ const d=add(row,'section','','details');
+ for(const [key,value] of [['Private IP',x.private],['Zone',x.zone],['Security groups',x.groups.join(', ')],['EBS volumes',x.disks.join(', ')]]) {
+  const cell=add(d,'div','');add(cell,'small',key);add(cell,'b',value||'\u2014');
+ }
+ for(const v of x.volumes||[])add(d,'small',v.id+'   /   '+v.kind+'   /   '+v.size+' GiB   /   '+(v.encrypted?'Encrypted':'Unencrypted'),'wide');
+ const bar=add(d,'section','','wide');
+ const windows=x.os.toLowerCase().includes('windows');
+ const ready=x.state==='running'&&/^\d{1,3}(\.\d{1,3}){3}$/.test(x.ip);
+ if(windows)actionButton(bar,'Download RDP',()=>save(x.id+'.rdp','full address:s:'+x.ip+'\r\nprompt for credentials:i:1\r\nredirectclipboard:i:0\r\n','application/x-rdp'),!ready||!cfg);
+ else actionButton(bar,'Copy SSH',()=>{
+  const user=prompt('Linux login name for this image','ubuntu');
+  if(user&&/^[a-z_][a-z0-9_-]*$/i.test(user))copyText('ssh '+user+'@'+x.ip);
+ },!ready||!cfg);
+ for(const a of ['reboot','rename','snapshot'])actionButton(bar,a==='snapshot'?'Back up disks':a[0].toUpperCase()+a.slice(1),()=>run(a,[x]),!permitted(x,a));
+ if(!cfg)add(d,'small','Remote access shortcuts require a live account.','wide');
+}
 function draw(){
  $('refresh').disabled=busy;statusPanel();
  $('total').textContent=pcs.length;
  for(const [id,state] of [['onCount','running'],['offCount','stopped']])
   $(id).textContent=pcs.filter(x=>x.state===state).length;
- const box=$('rows');box.replaceChildren();
- for(const x of pcs){
-  if($('filter').value && $('filter').value!==x.state)continue;
-  if(![x.name,x.id,x.ip].join(' ').toLowerCase().includes($('query').value.toLowerCase()))continue;
-  const row=add(box,'article',''),title=add(row,'div','');
-  add(title,'b',x.name);add(title,'small',x.id);add(title,'small',x.os+' · '+x.kind);
-  add(row,'span',x.state,x.state);
-  const copy=add(row,'button',x.ip?x.ip+'  ⧉':'No public IP');copy.disabled=!x.ip;
-  copy.onclick=async()=>{try{await navigator.clipboard.writeText(x.ip);$('note').textContent='IP copied'}catch{prompt('Copy IP',x.ip)}};
-  const a=x.state==='running'?'stop':'start';
-  const btn=add(row,'button',a==='stop'?'Stop':'Start',a);
-  btn.disabled=busy||!x.ebs||!['running','stopped'].includes(x.state)||!!(cfg&&!cfg.control);
-  btn.onclick=()=>update(a,x);
+ $('capacity').textContent=pcs.length&&pcs.every(x=>x.storage!=null)?pcs.reduce((sum,x)=>sum+x.storage,0)+' GiB':'\u2014';
+ visible=pcs.filter(x=>(!$('filter').value||$('filter').value===x.state)&&
+  [x.name,x.id,x.ip,x.private,x.os,x.kind,x.zone].join(' ').toLowerCase().includes($('query').value.toLowerCase()));
+ if($('sort').value==='name')visible.sort((a,b)=>a.name.localeCompare(b.name));
+ if($('sort').value==='disk')visible.sort((a,b)=>(b.storage??-1)-(a.storage??-1));
+ for(const id of selected)if(!visible.some(x=>x.id===id))selected.delete(id);
+ const chosen=visible.filter(x=>selected.has(x.id));
+ $('count').textContent=chosen.length+' selected';
+ $('all').checked=!!visible.length&&chosen.length===visible.length;
+ $('all').disabled=busy||!visible.length||visible.length>20;
+ $('export').disabled=busy||!visible.length;
+ for(const action of ['start','stop','reboot']){
+  const b=$('bulk-'+action);
+  b.disabled=!chosen.length||!chosen.every(x=>permitted(x,action));
+  b.onclick=()=>run(action,chosen);
  }
- if(!box.children.length)add(box,'p',busy?'Loading…':'No matching PCs');
+ const box=$('rows');box.replaceChildren();
+ for(const x of visible){
+  const row=add(box,'article',''),pick=add(row,'input','');
+  pick.type='checkbox';pick.title='Select '+x.name;pick.checked=selected.has(x.id);
+  pick.disabled=busy||(!pick.checked&&selected.size>=20);
+  pick.onchange=()=>{if(pick.checked)selected.add(x.id);else selected.delete(x.id);draw()};
+  const title=add(row,'div','');
+  add(title,'b',x.name);add(title,'small',x.id);add(title,'small',x.os+' \u00b7 '+x.kind);
+  const stats=add(row,'div','');
+  add(stats,'b',(x.cpu??'\u2014')+' vCPU \u00b7 '+(x.ram??'\u2014')+' GiB RAM');
+  add(stats,'small',(x.storage??'\u2014')+' GiB EBS');
+  add(row,'span',x.state,x.state);
+  actionButton(row,x.ip||'No public IP',()=>copyText(x.ip),!x.ip,'ip').title='Copy public IP';
+  actionButton(row,expanded.has(x.id)?'Close':'Manage',()=>{if(expanded.has(x.id))expanded.delete(x.id);else expanded.add(x.id);draw()});
+  const a=x.state==='running'?'stop':'start';
+  actionButton(row,a==='stop'?'Stop':'Start',()=>run(a,[x]),!permitted(x,a),a);
+  if(expanded.has(x.id))details(row,x);
+ }
+ if(!visible.length)add(box,'p',busy?'Loading\u2026':'No matching PCs');
 }
-async function api(action,id){
- const r=await fetch('/api',{method:'POST',headers:{'X-Session':cfg.token,'Content-Type':'application/json'},body:JSON.stringify({action,id,profile:$('profile').value,region:$('region').value})});
+async function api(action,id,name){
+ const r=await fetch('/api',{method:'POST',headers:{'X-Session':cfg.token,'Content-Type':'application/json'},body:JSON.stringify({action,id,name,profile:$('profile').value,region:$('region').value})});
  if(!r.ok)throw Error();return r.json()
 }
-async function update(action='list',x){
- if(busy)return;
- if(x&&!confirm((cfg?cfg.account+' / '+cfg.region:'Demo')+'\n'+action.toUpperCase()+' '+x.name+' ('+x.id+')?\n'+(cfg?(action==='start'?'AWS charges may apply.':'Save work first. Sessions will disconnect. Instance store data may be lost.'):'Simulated only.')))return;
- busy=true;draw();$('note').textContent='';
+async function run(action,targets){
+ if(busy||!targets.length||!targets.every(x=>permitted(x,action)))return;
+ const name=action==='rename'?prompt('New EC2 Name tag (1\u201380 characters)',targets[0].name)?.trim():undefined;
+ if(action==='rename'&&(!name||name.length>80))return;
+ const list=targets.map(x=>x.name+' ('+x.id+')').join('\n');
+ const warning={start:'Compute charges may apply.',stop:'Save your work. Sessions will close and instance store data may be lost.',reboot:'Save your work. Sessions will disconnect.',rename:'Replace the Name tag with '+name+'?',snapshot:'Create snapshots of all attached EBS disks including the boot disk? Storage charges may apply. Save and flush writes first.'};
+ if(!confirm((cfg?cfg.account+' / '+cfg.region:'DEMO \u00b7 Simulated only')+'\n'+action.toUpperCase()+'\n'+list+'\n\n'+warning[action]))return;
+ busy=true;draw();
  try{
+  let msg=action+' \u00b7 '+targets.map(x=>x.id).join(', ');
   if(cfg){
-   if(x)await api(action,x.id);
-   pcs=await api('list');
-  }else if(x){
-   x.state=action==='start'?'running':'stopped';x.ip=action==='start'?'192.0.2.'+(10+pcs.indexOf(x)):'';
+   const res=await api(action,targets.map(x=>x.id),name);
+   msg='Request accepted \u00b7 '+msg+(res.snapshots?' \u00b7 '+res.snapshots.join(', '):'');
+  }else{
+   for(const x of targets){
+    if(action==='rename')x.name=name;
+    if(['start','stop'].includes(action)){
+     x.state=action==='start'?'running':'stopped';x.ip=action==='start'?'192.0.2.'+(10+pcs.indexOf(x)):'';
+    }
+   }
+   msg='Simulated \u00b7 '+msg;
   }
-  if(x)$('note').textContent=cfg?'Request sent. Refresh to check the new state.':'Demo updated • '+x.name;
-  $('time').textContent='Updated '+new Date().toLocaleTimeString()
- }catch{pcs=[];$('time').textContent='';$('note').textContent='Could not verify AWS state. Check the console before retrying.'}
+  record(msg);$('note').textContent=msg;selected.clear();
+  if(cfg)pcs=await api('list');
+  stamp()
+ }catch{failure(action)}
  finally{busy=false;draw()}
 }
-$('query').oninput=$('filter').onchange=draw;$('refresh').onclick=()=>update();if(cfg&&!cfg.account)draw();else update();
+function stamp(){$('time').textContent='Updated '+new Date().toLocaleTimeString()}
+function failure(action){
+ pcs=[];$('time').textContent='';
+ $('note').textContent='Could not verify AWS state. Check the console before retrying.';
+ record(action+' \u00b7 status unknown');
+}
+async function update(){
+ if(busy)return;
+ busy=true;draw();
+ try{if(cfg)pcs=await api('list');stamp();$('note').textContent=''}
+ catch{failure('refresh')}
+ finally{busy=false;draw()}
+}
+$('all').onchange=()=>{selected.clear();if($('all').checked)visible.forEach(x=>selected.add(x.id));draw()};
+$('export').onclick=exportCSV;
+$('query').oninput=$('sort').onchange=$('filter').onchange=draw;
+$('refresh').onclick=()=>update();if(cfg&&!cfg.account)draw();else update();
 </script></html>
