@@ -1,6 +1,6 @@
 @echo off
 setlocal
-title CloudPilot 0.5.0 - Windows
+title CloudPilot 0.6.0 - Windows
 cd /d "%~dp0" || exit /b 1
 set "AWS_PAGER="
 set "PY=.venv\Scripts\python.exe"

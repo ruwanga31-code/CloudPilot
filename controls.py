@@ -1,5 +1,6 @@
 """Local session tools and validated EC2 request builders."""
 import datetime as dt
+import pc_choices
 import ipaddress
 import os
 import re
@@ -93,32 +94,40 @@ def build(f, d):
         image = ec2.describe_images(ImageIds=[d["ami"]], Owners=["amazon", "099720109477", "self"])["Images"][0]
         name = d["name"].strip()
         size = d["size"]
-        disk = image["BlockDeviceMappings"]
-        if (not name.isprintable() or not 1 <= len(name) <= 80 or len(disk) != 1
+        disk = pc_choices.root(image)
+        if (not name.isprintable() or not 1 <= len(name) <= 80 or disk is None
                 or image["State"] != "available" or image["Architecture"] != "x86_64"
-                or "Ebs" not in disk[0] or type(size) is not int
-                or not disk[0]["Ebs"].get("VolumeSize", 1) <= size <= 16384):
+                or type(size) is not int
+                or not disk.get("VolumeSize", 1) <= size <= 16384):
             raise ValueError("Use an available x86-64 single EBS image and valid disk size.")
         group = ec2.describe_security_groups(GroupIds=[d["group"]])["SecurityGroups"][0]
         subnet = ec2.describe_subnets(SubnetIds=[d["subnet"]])["Subnets"][0]
         if group["VpcId"] != subnet["VpcId"] or not d["key"]:
             raise ValueError("Check the VPC and key.")
-        ec2.describe_key_pairs(KeyNames=[d["key"]])
+        if d.get("vpc",group["VpcId"]) != group["VpcId"] or d.get("zone") != subnet.get("AvailabilityZone"):
+            raise ValueError("Network changed. Select your subnet again.")
+        keys = ec2.describe_key_pairs(KeyNames=[d["key"]])["KeyPairs"]
+        if image.get("Platform") == "windows" and keys[0].get("KeyType") != "rsa":
+            raise ValueError("Choose an RSA key for Windows.")
+        storage = d.get("storage","gp3")
+        if storage not in ("gp3","gp2"):
+            raise ValueError("Choose a gp2 or gp3 disk.")
+        keep, protect = d.get("keep") is True, d.get("protect") is True
         kind = d["kind"]
         spec = ec2.describe_instance_types(InstanceTypes=[kind])["InstanceTypes"][0]
         if "x86_64" not in spec["ProcessorInfo"]["SupportedArchitectures"]:
             raise ValueError("Choose an x86-64 instance type.")
-        params = dict(MinCount=1, MaxCount=1, KeyName=d["key"], InstanceType=kind, ImageId=d["ami"],
+        params = dict(DisableApiTermination=protect, MinCount=1, MaxCount=1, KeyName=d["key"], InstanceType=kind, ImageId=d["ami"],
             NetworkInterfaces=[dict(DeviceIndex=0, SubnetId=d["subnet"], Groups=[d["group"]],
                                     AssociatePublicIpAddress=d.get("public") is True)],
             MetadataOptions={"HttpTokens":"required"},
             BlockDeviceMappings=[dict(DeviceName=image["RootDeviceName"], Ebs=dict(
-                VolumeType="gp3", VolumeSize=size, Encrypted=True, DeleteOnTermination=True))],
+                VolumeType=storage, VolumeSize=size, Encrypted=True, DeleteOnTermination=not keep))],
             TagSpecifications=[dict(ResourceType="instance",Tags=[dict(Key="Name",Value=name)])])
         return "run_instances", params, (
-            f'Launch 1 billable PC: {name} / {kind} / {size} GiB gp3\n'
+            f'Launch 1 billable PC: {name} / {kind} / {size} GiB {storage}\n'
             f'{image["Name"]} / {d["ami"]}\n{d["key"]} / {d["subnet"]} / {d["group"]}\n'
-            f'Public IPv4: {bool(d.get("public"))}. Check access rules. Root disk deleted on termination.')
+            f'Public IPv4: {bool(d.get("public"))}. Check access rules. \nKeep root on termination: {keep}. Termination protection: {protect}.')
     key = d["source"]
     row = instance(f, key)
     zone = row["Placement"]["AvailabilityZone"]

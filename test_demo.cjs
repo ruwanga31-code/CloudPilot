@@ -33,11 +33,23 @@ eval(fs.readFileSync('CloudPilot.html','utf8').split('<script>')[1].split('</scr
  await nodes.configForm.onsubmit({preventDefault(){}});
  assert.equal(nodes.total.textContent,4);
  const manage=nodes.rows.children[0].children.at(-1);
- manage.children.find(b=>b.tagName==='section').children.find(b=>b.textContent.startsWith('Grow')).onclick();
+ manage.children.find(b=>b.tagName==='section').children.find(b=>b.textContent.startsWith('Expand disk')).onclick();
+ for(const v of [0,-1,1.5,16384]){
+  nodes.gib.value=v;nodes.gib.oninput();assert.equal(nodes.reviewBtn.disabled,true);
+ }
+ nodes.gib.value=17;nodes.gib.oninput();assert.equal(nodes.growth.textContent,'64 + 17 = 81 GiB');
+ nodes.gib.value=10;nodes.gib.oninput();
  await nodes.configForm.onsubmit({preventDefault(){}});
- assert.equal(nodes.capacity.textContent,'306 GiB');
+ assert.equal(nodes.capacity.textContent,'252 GiB');
  nodes.tools??=element();nodes.tools.showModal=()=>{};nodes.tools.close=()=>{};
- nodes.newPC.onclick();await nodes.toolForm.onsubmit({preventDefault(){}});
+ await nodes.newPC.onclick();
+ const field=label=>nodes.fields.children.find(e=>e.textContent===label).children[0];
+ assert.equal(field('Existing key pair').children.length,2);
+ field('Operating system').value='Ubuntu 24.04 LTS'; field('Operating system').onchange();
+ assert.equal(field('Existing key pair').children.length,3);
+ field('VPC').value='vpc-two';field('VPC').onchange();
+ assert.equal(field('Security group').value,'sg-two');
+ await nodes.toolForm.onsubmit({preventDefault(){}});
  assert.equal(nodes.total.textContent,5);
  await nodes.bill.onclick();assert.match(nodes.money.textContent,/87.20/);
  document.documentElement={};document.querySelectorAll=()=>[];

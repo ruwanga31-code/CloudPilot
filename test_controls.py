@@ -19,6 +19,7 @@ class Tools(unittest.TestCase):
             VCpuInfo=dict(DefaultVCpus=2),MemoryInfo=dict(SizeInMiB=8192))])
         self.c.describe_images.return_value=dict(Images=[dict(State="available",Name="Demo",
             Architecture="x86_64",RootDeviceName="/dev/sda1",BlockDeviceMappings=[dict(Ebs=dict(VolumeSize=30))])])
+        self.c.describe_key_pairs.return_value=dict(KeyPairs=[dict(KeyType="rsa")])
         self.c.describe_subnets.return_value=dict(Subnets=[dict(VpcId="vpc-test")])
         self.c.describe_security_groups.return_value=dict(SecurityGroups=[dict(VpcId="vpc-test")])
         self.vol=dict(VolumeId="vol-test",AvailabilityZone="ap-south-1a",State="available",
@@ -32,6 +33,26 @@ class Tools(unittest.TestCase):
         self.data=dict(source="i-test",kind="t3.large",name="Work",key="demo",subnet="subnet-demo",
             group="sg-test",ami="ami-test",size=64,volume="vol-test",device="/dev/sdf",
             snapshot="snap-test",rule="sgr-demo")
+
+    def test_choices(self):
+        from pc_choices import collect, images
+        self.c.describe_vpcs.side_effect=[dict(Vpcs=[1],NextToken="next"),dict(Vpcs=[2])]
+        self.assertEqual(collect(self.c,"describe_vpcs","Vpcs"),[1,2])
+        im=self.c.describe_images.return_value["Images"][0]
+        im.update(ImageId="ami-test",Name="Windows_Server-2022-English-Full-Base-2026",Platform="windows")
+        im["BlockDeviceMappings"].append(dict(VirtualName="ephemeral0"))
+        self.assertEqual(images(self.c)[0]["minimum"],30)
+        d=dict(self.data,op="custom",protect=True,keep=True,storage="gp2")
+        _,p,_=plan(self.f,d)
+        self.assertTrue(p["DisableApiTermination"])
+        self.assertFalse(p["BlockDeviceMappings"][0]["Ebs"]["DeleteOnTermination"])
+        self.assertEqual(p["BlockDeviceMappings"][0]["Ebs"]["VolumeType"],"gp2")
+        for k in [dict(vpc="bad"),dict(storage="other"),dict(size=29)]:
+            with self.assertRaises(ValueError):
+                plan(self.f, dict(d,**k))
+        self.c.describe_key_pairs.return_value=dict(KeyPairs=[dict(KeyType="ed25519")])
+        with self.assertRaises(ValueError):
+            plan(self.f,d)
 
     def test_type(self):
         self.c.modify_instance_attribute.side_effect=dry

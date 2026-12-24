@@ -43,6 +43,17 @@ class Provision(unittest.TestCase):
         with self.assertRaises(ValueError):
             apply_plan(self.f, ticket)
 
+    def test_increase_same_disk(self):
+        d=dict(self.grow,increase=10,size=42)
+        for invalid in [0,-1,10.5,9,True]:
+            with self.assertRaises(ValueError):
+                review(self.f,dict(d,increase=invalid))
+        preview=review(self.f,d)
+        self.assertIn("32 to 42",preview["summary"])
+        apply_plan(self.f,preview["ticket"])
+        self.c.modify_volume.assert_called_with(VolumeId="vol-demo",Size=42)
+        self.c.create_volume.assert_not_called()
+
     def test_grow(self):
         ticket = review(self.f, self.grow)["ticket"]
         self.c.modify_volume.assert_called_once_with(VolumeId="vol-demo", Size=64, DryRun=True)

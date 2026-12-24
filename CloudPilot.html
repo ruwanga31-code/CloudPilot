@@ -33,6 +33,14 @@ dialog select{display:block;margin-top:8px;width:100%}#toolSubmit{background:#24
 .dark .actions,.dark .details{border-color:#354764}.dark button:hover:not(:disabled){filter:brightness(1.3)}
 @media(max-width:850px){article{grid-template-columns:auto 1fr auto}article div:nth-child(3){grid-row:2;grid-column:2}article .ip{grid-column:3}article .actions button.start{margin-left:0}}
 @media(max-width:550px){article{display:flex;padding:13px;gap:10px}nav{gap:8px}article .actions{flex-basis:100%}article .actions button{flex:1}h1{width:100%;margin:12px 0 0}main>section:first-child{margin-bottom:12px}aside{min-width:42%}}
+dialog.builder{width:810px;max-width:94vw;max-height:90vh;overflow:auto}
+.builder #fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.builder label{margin:0;min-width:0}.builder label[hidden]{display:none}
+.builder :is(input,select){width:100%;min-width:0;max-width:100%}
+.pcwide,.builder .notice{grid-column:1/-1}.builder h3{margin:8px 0 0;border-bottom:1px solid #9ab0cc66;padding-bottom:6px}
+.pcsummary{background:#e6efff;color:#133f89;border-radius:12px;padding:14px;font-weight:650;margin:10px 0}
+#growth{font-size:22px;text-align:center}.builder .notice:empty{display:none}
+@media(max-width:620px){.builder #fields{grid-template-columns:minmax(0,1fr)}}
 </style>
 <header><nav><b><svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#466cff"/><path fill="#fff" d="M5 19 30 6 19 31l-3-10 8-9-10 7z"/></svg>CloudPilot</b><span id="mode"></span><button id="lang">සිංහල</button><button id="theme">☾ Dark</button></nav></header>
 <main><section><h1 data-label="Cloud PCs">Cloud PCs</h1><button id="newPC" data-label="New PC">New PC</button><button id="bill" data-label="Billing">Billing</button><button id="refresh" data-label="Refresh">Refresh</button></section>
@@ -50,12 +58,12 @@ dialog select{display:block;margin-top:8px;width:100%}#toolSubmit{background:#24
 <select id="sort" aria-label="Sort"><option value="">Default order</option><option value="name">Name A-Z</option><option value="disk">Largest disk total</option></select>
 <button id="export" data-label="Export CSV">Export CSV</button></section>
 <button id="showAll" data-label="Clear filters">Clear filters</button><small id="filtered"></small>
-<p id="note" role="status"></p><div id="rows"></div><details><summary data-label="Session activity">Session activity</summary><pre id="log">No actions yet</pre></details><footer>CloudPilot v0.5.0 <span id="time"></span></footer></main>
+<p id="note" role="status"></p><div id="rows"></div><details><summary data-label="Session activity">Session activity</summary><pre id="log">No actions yet</pre></details><footer>CloudPilot v0.6.0 <span id="time"></span></footer></main>
 <dialog id="wizard"><form id="configForm">
 <h2 id="wizTitle"></h2><p id="sourceText"></p>
 <label id="nameField">PC name<input id="pcname" maxlength="80"></label>
-<label>New total capacity (GiB)<input id="gib" type="number" required min="1" max="16384" step="1"></label>
-<label id="ipField"><input type="checkbox" id="publicIP"> Request a billable public IPv4 address</label>
+<label><span id="gibLabel"></span><input id="gib" type="number" required min="1" max="16384" step="1"></label>
+<div id="growth" class="pcsummary" aria-live="polite"></div><label id="ipField"><input type="checkbox" id="publicIP"> Request a billable public IPv4 address</label>
 <p id="wizHint"></p><p id="problem" role="alert"></p>
 <button type="button" id="cancelBtn" data-label="Cancel">Cancel</button> <button id="reviewBtn" data-label="Review changes">Review changes</button>
 </form></dialog>
@@ -153,7 +161,7 @@ function details(row,x){
  for(const v of x.volumes||[])add(d,'small',v.id+'   /   '+v.kind+'   /   '+v.size+' GiB   /   '+(v.encrypted?'Encrypted':'Unencrypted'),'wide');
  const bar=add(d,'section','','wide');
  for(const v of x.volumes||[]){
-  if(['gp2','gp3'].includes(v.kind))actionButton(bar,'Grow '+v.id,()=>wizard(x,v),!permitted(x,'grow'));
+  if(['gp2','gp3'].includes(v.kind))actionButton(bar,choose('Expand disk','Disk එක වැඩි කරන්න')+' · '+v.size+' GiB · '+v.id,()=>wizard(x,v),v.size>=16384||!permitted(x,'grow'));
  }
  if(x.disks.length&&!x.volumes)add(d,'small','Disk details unavailable. Check ec2:DescribeVolumes.','wide');
  actionButton(bar,'Disks & backups',()=>inventory(x),busy);
@@ -233,19 +241,30 @@ function why(x,a){
 $('showAll').onclick=()=>{$('filter').value=$('query').value='';draw()};
 function wizard(x,v){
  const op=v?'grow':'create', dlg=$('wizard');
- $('wizTitle').textContent=v?'Increase disk capacity':'Launch one new PC';
+ $('wizTitle').textContent=v?choose('Expand existing disk','දැනට ඇති disk එක වැඩි කරන්න'):'Launch one new PC';
  $('sourceText').textContent=x.name+' / '+x.id+' / '+(v?v.id+' / '+v.size+' GiB':x.kind);
  $('nameField').hidden=$('ipField').hidden=!!v;
  $('pcname').required=!v;$('pcname').value=v?'':(x.name+' 2').slice(0,80);
- $('publicIP').checked=false;$('gib').min=v?v.size+1:1;$('gib').value=v?Math.min(v.size*2,16384):64;
+ $('publicIP').checked=false;
  $('problem').textContent='';
- $('wizHint').textContent=v?'Enter the final size, not the amount to add. Back up first. EBS expansion is not reversible in place. The OS may need a separate filesystem extension.':'Uses the original AMI, instance type, subnet, key and security groups. Current files are not copied. Review network rules before launch.';
+ const input=$('gib');
+ $('gibLabel').textContent=v?choose('Add to this disk (GiB)','මේ disk එකට එකතු කරන ප්‍රමාණය (GiB)'):tr('Disk size (GiB)');
+ input.min=1;input.max=v?16384-v.size:16384;input.value=v?Math.min(10,input.max):64;
+ $('growth').hidden=!v;
+ const total=()=>{
+  const n=Number(input.value),valid=Number.isInteger(n)&&n>0&&n<=Number(input.max);
+  $('reviewBtn').disabled=!valid;
+  $('growth').textContent=!v?'':valid?v.size+' + '+n+' = '+(v.size+n)+' GiB':choose('Enter a whole number from 1 to ','පූර්ණ අංකයක් දෙන්න 1 – ')+input.max;
+  return valid;
+ };
+ input.oninput=total;total();
+ $('wizHint').textContent=v?choose('Expands this disk only. Back up first. Storage costs may rise and you cannot shrink it in place. After AWS completes, extend the partition and filesystem inside the PC.','මේ disk එකම විශාල වේ. මුලින් backup ගන්න. ගාස්තු වැඩි විය හැකි අතර නැවත කුඩා කළ නොහැක. AWS වැඩේ අවසන් වූ පසු PC එකේ partition සහ filesystem එකත් දිගු කරන්න.'):'Uses the original AMI, instance type, subnet, key and security groups. Current files are not copied. Review network rules before launch.';
  $('cancelBtn').onclick=()=>dlg.close();
  dlg.oncancel=e=>{if(busy)e.preventDefault()};
  $('configForm').onsubmit=async e=>{
   e.preventDefault();if(busy||!permitted(x,op))return;
-  const plan={op,source:x.id,volume:v?.id,old:v?.size,size:Number($('gib').value),name:$('pcname').value.trim(),public:$('publicIP').checked};
-  if(!v&&!plan.name)return;
+  const plan={op,source:x.id,volume:v?.id,old:v?.size,size:v?v.size+Number(input.value):Number(input.value),increase:v?Number(input.value):undefined,name:$('pcname').value.trim(),public:$('publicIP').checked};
+  if(!total()||(!v&&!plan.name))return;
   busy=true;draw();
   for(const id of ['reviewBtn','cancelBtn','gib','pcname','publicIP'])$(id).disabled=true;
   let sent=false;
@@ -340,7 +359,6 @@ $('lang').onclick=language;
 $('theme').onclick=()=>{const dark=document.body.classList.toggle('dark');$('theme').textContent=dark?'☀ Light':'☾ Dark'};
 const sizes={'t3.medium':[2,4],'t3.large':[2,8],'m7i-flex.large':[2,8],'m7i-flex.xlarge':[4,16],'m7i-flex.2xlarge':[8,32],'m7i-flex.4xlarge':[16,64]};
 const fields={
- custom:[['name','PC name','Workstation'],['ami','AMI ID · Windows / Ubuntu',cfg?'':'ami-demo-windows'],['kind','Instance type','m7i-flex.large'],['size','Disk size (GiB)',64],['key','Key pair name',cfg?'':'demo'],['subnet','Subnet ID',cfg?'':'subnet-demo'],['group','Security group ID',cfg?'':'sg-demo'],['public','Public IPv4 (additional cost)',false]],
  disk:[['size','Disk size (GiB)',32]],type:[['kind','Instance type','m7i-flex.xlarge']],
  timer:[['minutes','Minutes (0 cancels)',60]],ip:[['rule','Security group rule ID',cfg?'':'sgr-demo']],
  attach:[['device','Device /dev/sdf to /dev/sdp','/dev/sdf']],restore:[],detach:[]
@@ -354,7 +372,7 @@ function storeFor(x){
 function simulate(x,d){
  if(d.op==='custom'){
   const n=pcs.length+1,[cpu,ram]=sizes[d.kind],id='vol-created'+n;
-  pcs.push({id:'demo-'+n,name:d.name,os:d.ami.toLowerCase().includes('ubuntu')?'Linux/UNIX':'Windows',kind:d.kind,state:'running',cpu,ram,storage:d.size,ip:d.public?'192.0.2.'+n:'',private:'10.1.0.'+n,groups:[d.group],ebs:true,zone:'ap-south-1a',disks:[id],volumes:[{id,size:d.size,kind:'gp3',encrypted:true}]});
+  pcs.push({id:'demo-'+n,name:d.name,os:d.system.startsWith('Windows')?'Windows':'Linux/UNIX',kind:d.kind,state:'running',cpu,ram,storage:d.size,ip:d.public?'192.0.2.'+n:'',private:'10.1.0.'+n,groups:[d.group],ebs:true,zone:d.zone,disks:[id],volumes:[{id,size:d.size,kind:d.storage,encrypted:true}]});
   $('filter').value=$('query').value='';
  }else if(d.op==='type'){x.kind=d.kind;[x.cpu,x.ram]=sizes[d.kind]}
  else if(d.op==='ip')x.event='Demo access / 192.0.2.24/32';
@@ -370,12 +388,110 @@ function simulate(x,d){
  }
  return 'Demo / '+labels[d.op]
 }
-function tool(op,x=null,extra={}){
+const demoChoices=()=>({
+ region:'ap-south-1',warnings:[],
+ images:['Windows Server 2025','Windows Server 2022','Ubuntu 24.04 LTS','Amazon Linux 2023'].map((family,i)=>({family,name:family,id:'ami-demo-'+i,date:'Sample',windows:i<2,minimum:i<2?30:8})),
+ types:Object.entries(sizes).map(([id,[cpu,ram]])=>({id,cpu,ram})),offers:[],
+ keys:[{name:'demo-key',type:'rsa'},{name:'ubuntu-key',type:'ed25519'}],
+ vpcs:[{id:'vpc-demo',name:'Demo',default:true},{id:'vpc-two',name:'Second'}],
+ groups:[{vpc:'vpc-demo',id:'sg-demo',name:'Office'},{vpc:'vpc-two',id:'sg-two',name:'Lab'}],
+ subnets:['a','b','c'].map((z,i)=>({id:'subnet-'+z,vpc:i===2?'vpc-two':'vpc-demo',zone:'ap-south-1'+z,free:25,cidr:'10.0.'+i+'.0/24'}))
+});
+function pcBuilder(area,data){
+ const controls={},alerts=add(area,'small',data.warnings.join(' / '),'notice');
+ const section=(title)=>add(area,'h3',title,'pcwide');
+ const field=(key,label,type='select')=>{
+  const l=add(area,'label',label),e=add(l,type,'');
+  e.required=true;controls[key]=e;return e
+ };
+ const pick=(key,items,preferred='',blank='')=>{
+  const el=controls[key],prev=el.value;
+  el.replaceChildren();
+  if(!items.length||blank)add(el,'option',items.length?blank:choose('Unavailable','විකල්ප නැහැ')).value='';
+  const values=[];
+  for(const item of items){
+   const [v,label]=Array.isArray(item)?item:[item,item];
+   add(el,'option',String(label)).value=String(v);values.push(String(v));
+  }
+  el.value=values.includes(prev)&&prev!==''?prev:values.includes(String(preferred))?String(preferred):blank?'':values[0]||'';
+ };
+ const value=k=>controls[k].value;
+ const unique=a=>[...new Set(a)];
+ section(choose('01   System & image','01   මෙහෙයුම් පද්ධතිය'));
+ const name=field('name',tr('PC name'),'input');name.maxLength=80;
+ name.value='Cloud-PC-'+String(pcs.length+1).padStart(2,'0');
+ field('family',choose('Operating system','මෙහෙයුම් පද්ධතිය'));
+ field('ami',choose('Image version / AMI','අනුවාදය / AMI')).parentElement?.classList.add('pcwide');
+ section(choose('02   Network & access','02   ජාලය සහ පිවිසුම'));
+ field('vpc','VPC');field('zone','Availability Zone');
+ field('subnet','Subnet');field('group','Security group');
+ field('key',choose('Existing key pair','දැනට ඇති Key pair'));field('public','Public IPv4');
+ pick('public',[['no',choose('No public IP','පොදු IP එපා')],['yes',choose('Assign IPv4 · billable','IPv4 ලබාගන්න · ගාස්තු අදාළයි')]]);
+ section(choose('03   Compute · On-Demand','03   RAM සහ CPU · On-Demand'));
+ field('ram','RAM');field('cpu','vCPU');field('kind',tr('Instance type')).parentElement?.classList.add('pcwide');
+ section(choose('04   Boot disk & protection','04   ප්‍රධාන ඩිස්ක් එක සහ ආරක්ෂාව'));
+ field('storage','EBS SSD · Encrypted');pick('storage',['gp3','gp2']);
+ field('size',tr('Disk size (GiB)'));
+ const custom=field('custom',choose('Exact size in GiB','අවශ්‍ය GiB ප්‍රමාණය'),'input');
+ custom.type='number';custom.max=16384;custom.step=1;
+ field('keep',choose('On termination','PC එක මකා දැමූ විට'));
+ pick('keep',[['delete','Delete root disk'],['keep','Keep disk · billable']]);
+ field('protect',choose('Termination protection','මකා දැමීමේ ආරක්ෂාව'));
+ pick('protect',[['off','Off'],['on','On']]);
+ const summary=add(area,'div','','pcwide pcsummary');
+ const errors=add(area,'small','','pcwide notice');
+ pick('family',unique(data.images.map(i=>i.family)),'Windows Server 2022');
+ pick('vpc',data.vpcs.map(v=>[v.id,[v.name,v.id,v.cidr].filter(Boolean).join(' · ')]),data.vpcs.find(v=>v.default)?.id);
+ const sync=()=>{
+  const images=data.images.filter(i=>i.family===value('family'));
+  pick('ami',images.map((i,j)=>[i.id,(j===0&&i.family!=='My AMIs'?'Latest · ':'')+i.date+' · '+i.name+' · '+i.id]));
+  const im=images.find(i=>i.id===value('ami'));
+  const keys=data.keys.filter(k=>!im?.windows||k.type==='rsa');
+  pick('key',keys.map(k=>[k.name,k.name+' · '+k.type]),cfg?'':keys[0]?.name,choose('Choose a key you own','ඔබ සතු key එක තෝරන්න'));
+  const nets=data.subnets.filter(n=>n.vpc===value('vpc'));
+  pick('zone',unique(nets.map(n=>n.zone)).sort());
+  pick('subnet',nets.filter(n=>n.zone===value('zone')).map(n=>[n.id,[n.name,n.id,n.cidr,n.free+' free'].filter(Boolean).join(' · ')]));
+  const groups=data.groups.filter(g=>g.vpc===value('vpc'));
+  pick('group',groups.map(g=>[g.id,g.name+' · '+g.id]),cfg?'':groups[0]?.id,choose('Choose a group','Group එක තෝරන්න'));
+  const offers=new Set(data.offers.filter(([z])=>z===value('zone')).map(a=>a[1]));
+  const types=data.types.filter(t=>!data.offers.length||offers.has(t.id));
+  const numeric=a=>unique(a).sort((a,b)=>a-b);
+  pick('ram',numeric(types.map(t=>t.ram)).map(r=>[r,r+' GiB']),8);
+  const ramTypes=types.filter(t=>t.ram===Number(value('ram')));
+  pick('cpu',numeric(ramTypes.map(t=>t.cpu)).map(n=>[n,n+' vCPU']),2);
+  const matching=ramTypes.filter(t=>t.cpu===Number(value('cpu'))).map(t=>t.id).sort();
+  pick('kind',matching,'m7i-flex.large');
+  const min=Math.max(1,im?.minimum||1);
+  const presets=numeric([min,8,16,30,32,40,50,64,80,100,128,256,512,1024,2048,4096,8192,16384].filter(n=>n>=min&&n<=16384));
+  pick('size',[...presets.map(n=>[n,n+' GiB'+(n===min?' · minimum':'')]),['custom',choose('Other size','වෙනත් ප්‍රමාණයක්')]],Math.max(64,min));
+  custom.min=min;custom.disabled=value('size')!=='custom';custom.required=!custom.disabled;
+  if(custom.parentElement)custom.parentElement.hidden=custom.disabled;
+  const missing=[];
+  for(const k of ['ami','vpc','zone','subnet','group','key','ram','cpu','kind'])if(!value(k))missing.push(k);
+  errors.textContent=missing.length?choose('Select or check AWS permissions for: ','තේරීම හෝ AWS අවසර බලන්න • ')+missing.join(', '):'';
+  $('toolSubmit').disabled=busy||!!missing.length;
+  summary.textContent=[data.region,value('family'),value('kind'),value('cpu')+' vCPU',value('ram')+' GiB RAM',
+   (custom.disabled?value('size'):custom.value)+' GiB '+value('storage'),'IPv4: '+value('public')].join('  /  ');
+ };
+ for(const e of Object.values(controls))e.onchange=sync;
+ custom.oninput=sync;
+ sync();
+ return ()=>{
+  sync();
+  if($('toolSubmit').disabled)return null;
+  return {name:name.value.trim(),ami:value('ami'),kind:value('kind'),size:Number(custom.disabled?value('size'):custom.value),
+   key:value('key'),subnet:value('subnet'),group:value('group'),public:value('public')==='yes',
+   storage:value('storage'),keep:value('keep')==='keep',protect:value('protect')==='on',zone:value('zone'),vpc:value('vpc'),system:value('family')};
+ };
+}
+
+
+async function tool(op,x=null,extra={}){
  if(busy||cfg&&(!cfg.control||!cfg.account))return;
  const dlg=$('tools'), form=$('toolForm'), area=$('fields');
  area.replaceChildren();$('toolTitle').textContent=tr(labels[op]);
  const hint={
-  custom:choose('Use an existing single-disk x86-64 AMI, subnet, security group and key in this region. Verify access before launch.','මේ කලාපයේ AMI, subnet, security group සහ key තෝරන්න. ගාස්තු අය විය හැකියි.'),
+  custom:(cfg?.region||'')+choose(' · Choose a single-root x86-64 image and verify network access before launch. AWS charges apply.',' · x86-64 AMI එකක් තෝරා ජාල ප්‍රවේශය බලන්න. AWS ගාස්තු අදාළ වේ.'),
   type:choose('PC must be stopped. New rates may apply.','PC එක නවතා තිබිය යුතුයි. ගාස්තු වෙනස් විය හැකියි.'),
   timer:choose('This local timer requires the server, computer and connection to stay on. Disconnect cancels it. Save work first.','වේලාව එන තුරු මේ PC එක, CMD සහ අන්තර්ජාලය ක්‍රියාත්මකව තබන්න. විසන්ධි කළොත් අවලංගු වේ.'),
   ip:'Review detects your IPv4 via checkip.amazonaws.com. Only an existing TCP /32 rule named CloudPilot in its Description can be updated. Shared groups affect other PCs.',
@@ -386,7 +502,19 @@ function tool(op,x=null,extra={}){
  };
  $('toolHint').textContent=(x?x.name+' / '+x.id+' · ':'')+hint[op];
  const inputs=[];
- for(const [key,label,initial] of fields[op]){
+ let readPC;
+ dlg.className=op==='custom'?'builder':'';
+ $('toolSubmit').disabled=false;
+ if(op==='custom'){
+  let data;
+  if(cfg){
+   busy=true;draw();$('note').textContent='Loading launch options / '+cfg.region;
+   try{data=await api('choices');$('note').textContent=''}
+   catch(err){$('note').textContent=err.message;return}
+   finally{busy=false;draw()}
+  }else data=demoChoices();
+  readPC=pcBuilder(area,data);
+ }else for(const [key,label,initial] of fields[op]){
   const l=add(area,'label',tr(label)),e=add(l,key==='kind'?'select':'input','');
   if(key==='kind')for(const [name,s] of Object.entries(sizes))add(e,'option',name+' · '+s[0]+' vCPU / '+s[1]+' GiB').value=name;
   else if(initial===false)e.type='checkbox';
@@ -398,6 +526,7 @@ function tool(op,x=null,extra={}){
  form.onsubmit=async e=>{
   e.preventDefault();if(busy)return;
   const plan={op,source:x?.id,...extra};
+  if(readPC){const options=readPC();if(!options)return;Object.assign(plan,options)}
   for(const [k,input] of inputs)plan[k]=input.type==='checkbox'?input.checked:input.type==='number'?Number(input.value):String(input.value).trim();
   busy=true;draw();$('toolSubmit').disabled=$('toolCancel').disabled=true;
   let sent=false;
@@ -424,6 +553,9 @@ async function inventory(x){
  const dlg=$('inventory'),area=$('resources');area.replaceChildren();
  $('invTitle').textContent=x.name+' / '+tr('Disks & backups');dlg.showModal();
  const locked=!!cfg&&!cfg.control;
+ for(const v of x.volumes||[])if(['gp2','gp3'].includes(v.kind))
+  actionButton(area,choose('Expand disk','Disk එක වැඩි කරන්න')+' · '+v.size+' GiB · '+v.id,()=>{dlg.close();wizard(x,v)},v.size>=16384||!permitted(x,'grow'));
+ add(area,'p',choose('Separate data disk','වෙනම අලුත් disk එකක්'));
  actionButton(area,tr('New disk'),()=>{dlg.close();tool('disk',x)},locked);
  add(area,'p','CloudPilot data disks · stop the PC before attaching or detaching.');
  try{

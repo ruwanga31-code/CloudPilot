@@ -1,5 +1,6 @@
 from provision import review, apply_plan
 import controls
+import pc_choices
 import subprocess
 import argparse, json, secrets, webbrowser
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -158,7 +159,9 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError
             if action == "list":
                 return self.reply(200,json.dumps(f.list()))
-            if action == "costs":
+            if action == "choices":
+                result = pc_choices.catalogue(f)
+            elif action == "costs":
                 result = controls.costs(f)
             elif action == "timer":
                 result = controls.schedule(f,req["id"],req["minutes"])

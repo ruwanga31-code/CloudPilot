@@ -19,6 +19,9 @@ def plan(fleet, data):
     if type(size) is not int or size < 1:
         raise ValueError("Enter a whole number of GiB.")
     if data["op"] == "grow":
+        if "increase" in data and (type(data["increase"]) is not int or data["increase"] < 1
+                or type(data["old"]) is not int or data["old"] + data["increase"] != size):
+            raise ValueError("Check the amount to add.")
         vid = data["volume"]
         if not any(m.get("Ebs", {}).get("VolumeId") == vid for m in found["BlockDeviceMappings"]):
             raise ValueError("Disk is no longer attached.")
@@ -29,7 +32,7 @@ def plan(fleet, data):
         if not v["Size"] < size <= 16384 or v["VolumeType"] not in ("gp3", "gp2"):
             raise ValueError("Grow only. Select a gp2 or gp3 disk up to 16384 GiB.")
         return ("modify_volume", dict(VolumeId=vid, Size=size),
-                f'{vid} / {v["VolumeType"]} / {v["Size"]} to {size} GiB\n'
+                f'{vid} / {v["VolumeType"]} / {v["Size"]} to {size} GiB (+{size-v["Size"]} GiB on this disk)\n'
                 'Storage charges may increase. Cannot shrink in place. Verify your backup first. '
                 'Extend the partition and filesystem inside the OS afterwards.')
     if data["op"] != "create":

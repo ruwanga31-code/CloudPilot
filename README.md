@@ -2,17 +2,17 @@
 
 CloudPilot is a local dashboard for Amazon EC2. Search instances by name, ID or public IP, filter by state, and copy public addresses. Designed for Windows and Ubuntu.
 
-**v0.5.0 preview** · [MIT license](LICENSE) · [Contributing](CONTRIBUTING.md)
+**v0.6.0** · [MIT license](LICENSE) · [Contributing](CONTRIBUTING.md)
 
 ## Windows quick start
 
 Extract the entire ZIP. Double-click **CloudPilot.html** for a simulated preview with fictional costs. To connect, install Python 3.12 and current AWS CLI v2, then open **CloudPilot-Windows.cmd**. Choose 1 for packages, 2 for browser login, then 3 for read-only or 4 for reviewed changes. The launcher uses the cloudpilot profile in Mumbai. Existing installations must restart the server and reopen the new tab.
 
-## New in 0.5
+## Live controls
 
 | Control | Behavior |
 | --- | --- |
-| New PC | Choose a supported x86-64 type, AMI ID, disk size, subnet, key and security group. Use your own account's resources in the selected region. Validate firewall and pricing before confirming. |
+| New PC | Choose an OS and x86-64 AMI, VPC, zone, subnet, security group and key from regional lists. Filter instance types by RAM and vCPU. Set gp2 or gp3 size, public IP, disk retention and termination protection. Use your own account's resources in the selected region. Validate firewall and pricing before confirming. |
 | Manage / Change type | Select a stopped PC. CPU and RAM change together with instance type. Check compatibility and cost before starting. |
 | Disks & backups | Create encrypted gp3 volumes. Attach or detach tagged CloudPilot data volumes on a stopped source PC. No root detach or disk deletion. The OS may require mounting. Never format a restored disk. |
 | Restore | Select a completed CloudPilot snapshot to create a new data volume in the source zone. No live disk replacement or full system rollback. The panel lists up to 100 matching snapshots per response. |
@@ -24,7 +24,7 @@ Extract the entire ZIP. Double-click **CloudPilot.html** for a simulated preview
 
 Preview tested with mocks and SDK parameter validation. No live changes tested. Use a trusted single-user computer. The local server is not designed for network exposure.
 
-Additional IAM actions depend on features used. Examples include ec2:ModifyInstanceAttribute, ec2:DescribeSnapshots, ec2:CreateVolume, ec2:AttachVolume, ec2:DetachVolume, ec2:DescribeSecurityGroupRules, ec2:ModifySecurityGroupRules, ec2:DescribeSubnets, ec2:DescribeSecurityGroups, ec2:DescribeKeyPairs, ce:GetCostAndUsage and freetier:GetAccountPlanState. Grant only required actions on intended resources.
+Additional IAM actions depend on features used. Examples include ec2:ModifyInstanceAttribute, ec2:DescribeSnapshots, ec2:CreateVolume, ec2:AttachVolume, ec2:DetachVolume, ec2:DescribeSecurityGroupRules, ec2:ModifySecurityGroupRules, ec2:DescribeVpcs, ec2:DescribeInstanceTypeOfferings, ec2:DescribeSubnets, ec2:DescribeSecurityGroups, ec2:DescribeKeyPairs, ce:GetCostAndUsage and freetier:GetAccountPlanState. Grant only required actions on intended resources.
 
 ## Fleet operations
 
@@ -32,7 +32,7 @@ Both Start and Stop stay on every visible PC. Clear filters restores hidden rows
 
 **New PC like this** requests one new instance from the original available single-disk AMI (Amazon, Canonical or your account). It reuses the source instance type, subnet, key name and security groups. Verify you still hold the private key. Check network exposure before enabling a public address. Launch does not replicate current files, user data, IAM instance profile or an Elastic IP. The encrypted gp3 root volume is deleted on termination. Compute, IP and disk charges may apply.
 
-**Manage > Grow** accepts the new total GiB for an attached, non-shared gp2 or gp3 volume. Take and verify a backup first. Increasing capacity may add costs and cannot be reversed in place. Check modification status, then [extend the guest partition and filesystem](https://docs.aws.amazon.com/ebs/latest/userguide/recognize-expanded-volume-linux.html). CloudPilot does not edit the guest OS.
+**Manage > Expand disk** accepts the **additional GiB** for an attached, non-shared gp2 or gp3 volume. For example, enter 10 on a 32 GiB disk to preview 42 GiB on that same disk. Use **New disk** for a separate volume. Take and verify a backup first. Increasing capacity may add costs and cannot be reversed in place. Check modification status, then [extend the guest partition and filesystem](https://docs.aws.amazon.com/ebs/latest/userguide/recognize-expanded-volume-linux.html). CloudPilot does not edit the guest OS.
 
 Both operations require Live Control and a successful AWS permission dry run. Each confirmation expires after two minutes. Dry run does not guarantee available capacity, quota or success. Additional permissions may include ec2:DescribeImages, ec2:RunInstances, ec2:CreateTags, ec2:DescribeVolumes, ec2:ModifyVolume and access to the relevant encryption key. Scope permissions to intended resources.
 
